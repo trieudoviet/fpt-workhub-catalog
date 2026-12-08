@@ -1,0 +1,31 @@
+{
+  "schema_version": 2,
+  "org_unit": "Phòng IT — Trường Đại học FPT Quy Nhơn",
+  "usage_scope": "Sử dụng nội bộ (Pilot P0)",
+  "policy_version": "fptu-qn-pilot-v3.3",
+  "dlp_preflight_enabled": true,
+  "block_image_uploads": true,
+  "disable_upstream_cloud": true,
+  "allow_web_search": false,
+  "kill_switch": false,
+  "max_iterations": 40,
+  "max_run_seconds": 300,
+  "monthly_token_budget": 2000000,
+  "monthly_call_budget": 500,
+  "usage_warn_ratio": 0.8,
+  "recommended_provider": "opencode-go",
+  "recommended_model": "opencode-go:glm-5.3",
+  "allowed_providers": [
+    "opencode-go"
+  ],
+  "enforce_windows_sandbox": true,
+  "sandbox_network_profile": "allowlist",
+  "sandbox_allowed_hosts": [
+    "opencode.ai:443"
+  ],
+  "github_catalog_url": "https://raw.githubusercontent.com/trieudoviet/fpt-workhub-catalog/main/catalog.json",
+  "drive_dr_catalog_url": "https://drive.google.com/uc?export=download&id=1G_ki2LxRyw6CLZ3Li_I3F3UlD-d0LsM_",
+  "expected_catalog_sha256": "1e1d324a446f0534775786f50fe9122879260073784e0d175d2b3c22e6df9add",
+  "disabled_templates": [],
+  "custom_dlp_rules": []
+}
