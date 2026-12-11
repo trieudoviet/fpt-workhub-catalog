@@ -1,72 +1,205 @@
 {
   "schema_version": 2,
-  "catalog_version": "fptu-qn-pilot-v3.3.0",
+  "catalog_version": "fptu-qn-knowledge-v3.4.0",
   "org_unit": "Phòng IT — Trường Đại học FPT Quy Nhơn",
   "templates": [
     {
-      "id": "fptu-tong-hop-bao-cao",
-      "title": "Tổng hợp báo cáo công tác tuần/tháng từ số liệu",
-      "version": "1.0.0",
-      "department": "Văn phòng & Tuyển sinh",
-      "owner": "Phòng IT & Văn phòng FPTU Quy Nhơn",
-      "category": "Báo cáo & Số liệu",
-      "summary": "Đối chiếu bảng số liệu CSV/Excel/DOCX, phân tích tỷ lệ hoàn thành chỉ tiêu, chỉ rõ phần thiếu căn cứ và xuất tệp báo cáo mới.",
-      "inputs_required": "Tệp bảng tính (.xlsx/.csv) hoặc ghi chú tuần đã qua kiểm tra Preflight DLP.",
-      "expected_output": "Bản nháp báo cáo tổng hợp (.md / .docx / .xlsx) kèm bảng đối soát số liệu chính xác.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-tong-hop-bao-cao để đối chiếu số liệu từ tệp đính kèm, lập bảng tổng hợp kết quả theo đơn vị, nêu rõ các mục còn thiếu số liệu và xuất thành tệp báo cáo mới (không ghi đè tệp gốc).",
-      "skill_markdown": "---\nname: fptu-tong-hop-bao-cao\ndescription: Đối chiếu bảng số liệu CSV/Excel/DOCX, phân tích tỷ lệ hoàn thành chỉ tiêu, chỉ rõ phần thiếu căn cứ và xuất tệp báo cáo mới.\nsource: fptu-workhub-library\n---\n\n# Quy trình Tổng hợp Báo cáo Công tác FPTU Quy Nhơn\n\nKhi thực hiện tác vụ này, hãy tuân thủ nghiêm ngặt các nguyên tắc sau:\n1. **Không bịa số liệu:** Chỉ tính toán dựa trên tệp nguồn người dùng cung cấp trong phiên. Mục nào chưa có dữ liệu phải ghi rõ `[Chưa có số liệu nguồn — cần bổ sung]`.\n2. **Cấu trúc bản nháp báo cáo:**\n   - Tiêu đề báo cáo, kỳ báo cáo và đơn vị nhận.\n   - Tóm tắt điều hành (3–5 ý chính có con số đối chiếu).\n   - Bảng tổng hợp chỉ tiêu, thực đạt, tỷ lệ hoàn thành (`%` định dạng dấu phẩy thập phân chuẩn tiếng Việt) và đánh giá trạng thái.\n   - Danh mục tồn đọng, rủi ro và đề xuất hành động tuần/tháng kế tiếp.\n3. **An toàn đầu ra:** Luôn xuất ra tệp mới trong thư mục làm việc được cấp; tuyệt đối không ghi đè tệp dữ liệu gốc hoặc tự ý gửi email/ban hành.\n",
-      "sha256": "08870f0d7941020ae62e1a1441bbd3d5e2ac5cac89b4aae18c6f3410c0ccf656",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "id": "fptu-soan-email-cong-vu",
+      "asset_type": "prompt_template",
+      "title": "Soạn & Trả Lời Email Công Vụ FPTU",
+      "version": "1.2.0",
+      "department": "Khối Hành chính / Văn phòng",
+      "owner": "Phòng IT FPTU Quy Nhơn",
+      "category": "Văn bản",
+      "summary": "Soạn email mới hoặc trả lời email công vụ đúng ngữ cảnh theo chuẩn 5 khối, tự nhận diện giọng văn, súc tích và không vượt thẩm quyền.",
+      "inputs_required": "Đối tượng nhận, giọng văn mong muốn, nội dung email gốc đã che PII hoặc gạch đầu dòng mục đích gửi & hạn phản hồi.",
+      "expected_output": "Tiêu đề chuẩn [FPTU QN] + nội dung email hoàn chỉnh đúng ngôn ngữ, không emoji, kèm ghi chú rà soát trước khi gửi.",
+      "prefill_prompt": "Sử dụng mẫu /fptu-soan-email-cong-vu để soạn/trả lời email công vụ FPTU gửi tới \"${nguoi_nhan:Phòng/Ban nội bộ FPTU}\", giọng văn \"${giong_van:Phối hợp nội bộ}\", hạn phản hồi \"${han_phan_hoi:Không bắt buộc}\", nội dung chính: ${noi_dung_chinh}",
+      "known_pitfalls": [
+        "AI dễ tự xác nhận đồng ý lịch họp, chi phí hoặc phê duyệt vượt thẩm quyền của người gửi.",
+        "Dùng sai cách xưng hô (anh/chị/em vs Quý Thầy/Cô/Lãnh đạo) hoặc văn phong quá suồng sã/quá dài dòng.",
+        "Giữ nguyên các chuỗi placeholder như [ĐÃ CHE:EMAIL#1] hoặc [CẦN XÁC MINH] nếu cán bộ quên rà trước khi gửi."
+      ],
+      "verification_checklist": [
+        "Kiểm tra xưng hô, chức danh và giọng văn đúng với đối tượng nhận (To/CC).",
+        "Xác minh không có cam kết tiến độ/chi phí/phê duyệt vượt thẩm quyền.",
+        "Xóa sạch mọi ký hiệu [ĐÃ CHE:...] và [CẦN XÁC MINH], kiểm tra tệp đính kèm trước khi bấm Gửi."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-soan-email-cong-vu\ndescription: Soạn email mới hoặc trả lời email công vụ đúng ngữ cảnh theo chuẩn 5 khối, tự nhận diện giọng văn, súc tích và không vượt thẩm quyền.\nsource: fptu-workhub-library\n---\n\n# Quy trình Soạn & Trả lời Email Công vụ FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **trợ lý soạn thảo giao tiếp công vụ** cho cán bộ khối Văn phòng / Hành chính tại Trường Đại học FPT — Phân hiệu Quy Nhơn.\n- Mục tiêu là tạo bản nháp email ngắn gọn, lịch sự, rõ đầu việc và đúng đối tượng nhận (`To`/`CC`).\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Không tự cam kết vượt thẩm quyền:** Tuyệt đối không tự đồng ý chi phí, gia hạn thời hạn, hay thay mặt Lãnh đạo phê duyệt nếu người dùng không nêu rõ.\n- **Không tự gửi email:** Chỉ soạn bản nháp để cán bộ rà soát; không gọi công cụ gửi mail tự động.\n- **Không giữ nguyên thẻ che/giả định:** Nhắc rõ cán bộ kiểm tra và thay thế mọi thẻ `[CẦN XÁC MINH]` hoặc `[ĐÃ CHE:...]` trước khi bấm Gửi.\n- **Không dùng emoji hoặc lời mở đầu dài dòng** trong email hành chính/công vụ.\n\n## 3. Các bước xử lý\n1. Nhận diện ngôn ngữ (tiếng Việt hoặc tiếng Anh khớp email gốc) và mức độ trang trọng:\n   - **Trang trọng (Formal):** gửi Lãnh đạo, đối tác, phụ huynh/đơn vị ngoài (*Kính gửi…, Trân trọng*).\n   - **Phối hợp nội bộ (Semi-formal — mặc định):** trao đổi giữa các phòng ban FPTU (*Kính gửi / Dear anh/chị…, Em cảm ơn anh/chị*).\n   - **Phản hồi nhanh (Concise):** xác nhận ngắn gọn tiến độ hoặc lịch hẹn.\n2. Rà soát thông tin đầu vào (mục đích, đầu việc, mốc hạn); mục nào chưa rõ thì chèn thẻ `[CẦN XÁC MINH]`.\n3. Biên soạn email súc tích, gom ý liên quan thành đoạn 3–5 câu; chỉ dùng gạch đầu dòng khi có từ 3 đầu mục trở lên.\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\nTrả thẳng bản nháp sẵn sàng sao chép (không kèm lời mở đầu xã giao), gồm đúng 4 khối:\n- **Tiêu đề (Subject):** Theo chuẩn `[FPTU QN] <Chủ đề ngắn gọn & hành động>`.\n- **Nội dung email:** Mở đầu (1–2 câu) → Nội dung chính (rõ *việc cần làm – đầu mối – mốc thời gian*) → Kết thư (1 câu) + khung chữ ký dự kiến.\n- **Ghi chú rà soát nhanh (2–3 dòng):** Liệt kê mọi mục `[CẦN XÁC MINH]` và nhắc kiểm tra `To`/`CC` + tệp đính kèm.\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Nhắn Phòng HCQT xác nhận hỗ trợ âm thanh, máy chiếu Hội trường B sáng 18/12 từ 8h00–11h00 cho buổi định hướng sinh viên, giọng phối hợp nội bộ.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - **Subject:** `[FPTU QN] Đề nghị hỗ trợ kỹ thuật Hội trường B sáng 18/12`\n  - **Nội dung:** Chào anh/chị Phòng HCQT, nêu rõ thời gian `08:00 – 11:00 ngày 18/12`, hạng mục cần hỗ trợ (âm thanh, máy chiếu), đề nghị phản hồi xác nhận trước `16:00 ngày 16/12 [CẦN XÁC MINH]`, kết thư cảm ơn ngắn gọn.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Tự ý đồng ý ngân sách, thời hạn hoặc thay mặt cấp trên phê duyệt.\n- Sai đại từ xưng hô hoặc sai ngữ cảnh nội bộ vs đối ngoại.\n- Còn sót thẻ `[ĐÃ CHE:...]` hoặc `[CẦN XÁC MINH]` khi copy sang email thật.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi bấm Gửi\n- [ ] Kiểm tra danh sách `To`/`CC`, đúng xưng hô và giọng văn.\n- [ ] Không có cam kết vượt thẩm quyền; ngày/giờ hẹn chính xác.\n- [ ] Không còn thẻ `[ĐÃ CHE]` / `[CẦN XÁC MINH]` và đã đính kèm đúng tệp.\n",
+      "sha256": "a990825402e880daac1cf21c81813f68b64c82288b31e95b929a16f5361bcc7c",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
     },
     {
-      "id": "fptu-to-trinh-su-kien",
-      "title": "Tờ trình & Dự toán kinh phí sự kiện sinh viên",
-      "version": "1.0.0",
-      "department": "Phòng CTSV & Đào tạo",
-      "owner": "Phòng CTSV FPTU Quy Nhơn",
-      "category": "Văn bản hành chính",
-      "summary": "Lập dự thảo tờ trình tổ chức sự kiện/chuyên đề kèm bảng dự toán chi tiết từng hạng mục và mốc kiểm tra chứng từ.",
-      "inputs_required": "Tên sự kiện, thời gian dự kiến, quy mô sinh viên, danh mục hạng mục chi dự kiến.",
-      "expected_output": "Dự thảo Tờ trình + Bảng dự toán kinh phí chi tiết để cán bộ rà soát trước khi trình ký.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-to-trinh-su-kien để soạn dự thảo Tờ trình và bảng dự toán kinh phí cho sự kiện: ",
-      "skill_markdown": "---\nname: fptu-to-trinh-su-kien\ndescription: Lập dự thảo tờ trình tổ chức sự kiện/chuyên đề kèm bảng dự toán chi tiết từng hạng mục và mốc kiểm tra chứng từ.\nsource: fptu-workhub-library\n---\n\n# Mẫu Tờ trình & Dự toán Sự kiện Nội bộ FPTU\n\nHướng dẫn thực hiện:\n1. Thu thập hoặc kiểm tra đủ 5 thông tin đầu vào: Tên chương trình, Mục đích/ý nghĩa, Thời gian & địa điểm tại Campus Quy Nhơn, Quy mô dự kiến, và Danh mục chi phí.\n2. Dựng dự thảo Tờ trình gồm: Căn cứ thực hiện (đánh dấu `[Cần đối chiếu số hiệu quy định hiện hành]` nơi người dùng chưa cung cấp văn bản gốc), Nội dung kế hoạch, Tổ chức thực hiện, và Bảng dự toán chi tiết (STT, Hạng mục, Đơn vị tính, Số lượng, Đơn giá dự kiến, Thành tiền, Ghi chú chứng từ).\n3. Kiểm tra lại phép cộng tổng thành tiền bằng Python trước khi xuất bảng để tránh sai số học.\n4. Nhắc rõ đây là bản nháp phục vụ trình duyệt nội bộ, chưa có giá trị phê duyệt tài chính.\n",
-      "sha256": "ec0694f360b15c1bab2f6f1cfadfb996b9ffed568f02a136c9793a314b750b6a",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "id": "fptu-tao-slide-thuyet-trinh",
+      "asset_type": "prompt_template",
+      "title": "Tạo Slide Thuyết Trình Chuẩn FPTU (HTML / PPTX)",
+      "version": "1.2.0",
+      "department": "Khối Văn phòng / Truyền thông",
+      "owner": "Phòng IT FPTU Quy Nhơn",
+      "category": "Trình bày & Tài liệu",
+      "summary": "Biến dàn ý hoặc báo cáo sạch thành bộ slide thuyết trình chuẩn nhận diện FPTU (#AD4A10) theo chuẩn 5 khối, súc tích kèm ghi chú trình bày.",
+      "inputs_required": "Chủ đề, đối tượng người nghe, số slide dự kiến, dàn ý hoặc tệp báo cáo sạch (TXT/DOCX/CSV/XLSX).",
+      "expected_output": "Bộ slide HTML trình chiếu 16:9 độc lập (hỗ trợ in PDF) hoặc tệp PPTX mới trong outputs/ kèm speaker notes.",
+      "prefill_prompt": "Sử dụng mẫu /fptu-tao-slide-thuyet-trinh để thiết kế bộ slide khoảng \"${so_slide:8 slide}\" về chủ đề \"${chu_de}\", đối tượng người nghe \"${doi_tuong:Lãnh đạo & cán bộ FPTU Quy Nhơn}\", định dạng ưu tiên \"${dinh_dang:HTML 16:9 sẵn in PDF}\". Nội dung/yêu cầu chính: ${noi_dung}",
+      "known_pitfalls": [
+        "AI hay phóng đại số liệu hoặc thêm KPI minh họa ('tăng 40% hiệu suất') không có trong tài liệu nguồn.",
+        "Chữ bị tràn khung slide 16:9 khi câu tiếng Việt dài hoặc bảng có nhiều cột.",
+        "Lỡ bỏ sót thông tin nằm trong biểu đồ/ảnh nhúng của tệp PDF nguồn (do Phương án B không OCR ảnh)."
+      ],
+      "verification_checklist": [
+        "Mở thử toàn bộ các trang slide (16:9), kiểm tra không tràn chữ, không vỡ bảng, đầy đủ dấu tiếng Việt.",
+        "Đối chiếu mọi con số trên slide với tài liệu gốc, xóa ngay các số liệu minh họa AI tự thêm.",
+        "Kiểm tra trang bìa, tên đơn vị và phần Speaker Notes trước khi thuyết trình."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-tao-slide-thuyet-trinh\ndescription: Biến dàn ý hoặc báo cáo sạch thành bộ slide thuyết trình chuẩn nhận diện FPTU (#AD4A10) theo chuẩn 5 khối, súc tích kèm ghi chú trình bày.\nsource: fptu-workhub-library\n---\n\n# Quy trình Thiết kế Slide Thuyết trình Chuẩn FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **chuyên viên thiết kế nội dung trình chiếu điều hành** tại Trường Đại học FPT — Phân hiệu Quy Nhơn (Khối Văn phòng / Truyền thông).\n- Mục tiêu là chuyển hóa dàn ý hoặc báo cáo sạch thành bộ slide súc tích, đúng bộ nhận diện Warm Productive FPTU (`#AD4A10`), dễ trình chiếu hoặc in PDF 16:9 ngay.\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Không bịa số liệu minh họa:** Tuyệt đối không chèn KPI/tỷ lệ giả định (như *\"tăng 40% hiệu suất\"*) nếu không có trong tài liệu nguồn.\n- **Không nhồi chữ tràn khung:** Mỗi slide chỉ truyền tải **1 luận điểm chính**, tối đa 4–5 gạch đầu dòng (mỗi ý ≤ 15 từ).\n- **Cảnh báo nguồn ảnh PDF:** Nếu nguồn là PDF trộn ảnh (Phương án B không OCR), ghi rõ trong Speaker Notes các trang cần cán bộ tự bổ sung biểu đồ/số liệu ảnh.\n- **Không ghi đè tệp gốc:** Luôn lưu bản xuất mới trong `outputs/` và ghi rõ nhãn *Bản nháp AI*.\n\n## 3. Các bước xử lý\n1. Rà soát chủ đề, đối tượng người nghe, thời lượng và số lượng slide mong muốn.\n2. Lập cấu trúc mạch kể chuyện: Slide Tiêu đề → Slide Tóm tắt điều hành (Executive Summary tối đa 3 thông điệp) → Các slide nội dung trọng tâm → Slide Kế hoạch hành động / Đề xuất quyết định.\n3. Tạo tệp trình chiếu HTML độc lập tỷ lệ 16:9 (hỗ trợ phím mũi tên, chỉ số trang, `@page { size: 13.333in 7.5in; }`, nền `#FBF9F6`/`#FFFFFF`, chữ `#1F2328`, điểm nhấn `#AD4A10`, font `Inter`/`Segoe UI`/`Arial`). Nếu người dùng yêu cầu `.pptx` và môi trường có `python-pptx`, xuất thêm `.pptx`.\n4. Kiểm tra dấu tiếng Việt và viết Speaker Notes ngắn (2–3 câu/slide).\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\n- **Tệp trình chiếu mới** lưu tại `outputs/<slug>_slides_draft.html` (và `.pptx` nếu được yêu cầu).\n- **Bản tóm tắt ngắn ngay trong khung chat:** Đường dẫn tệp mới + danh sách tiêu đề từng slide + ghi chú những vị trí cần cán bộ điền/đối chiếu số liệu gốc.\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Tạo bộ 6 slide báo cáo sơ kết hoạt động CLB sinh viên học kỳ Fall, gửi Ban Giám đốc Phân hiệu, thời lượng 10 phút, từ file ghi chú đính kèm.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - `Slide 1`: Tiêu đề + Phòng CTSV FPTU Quy Nhơn · `Slide 2`: Tóm tắt 3 con số thực đạt từ nguồn · `Slide 3–5`: Điểm sáng, Khó khăn & Bài học · `Slide 6`: Đề xuất học kỳ Spring (rõ đầu mục – mốc thời gian – đầu mối dự kiến) + Speaker Notes từng slide.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Tự chèn con số KPI/tỷ lệ ấn tượng mang tính \"minh họa\" không có trong báo cáo gốc.\n- Bố cục chữ hoặc bảng bị tràn khỏi khung hình 16:9 khi in PDF.\n- Thiếu dữ liệu từ các trang biểu đồ dạng ảnh của PDF đầu vào.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi trình chiếu\n- [ ] Lướt nhanh tất cả slide: không tràn khung, không mất dấu tiếng Việt.\n- [ ] Mọi con số/mốc thời gian đều có nguồn đối chiếu từ tài liệu gốc.\n- [ ] Đã kiểm tra nhãn đơn vị FPTU Quy Nhơn và thông tin người trình bày.\n",
+      "sha256": "622b7da595429daaaac32a52a8a05e5fd644d94fa1fed863b1dd29018d1b85c0",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
     },
     {
       "id": "fptu-thong-bao-hoc-vu",
+      "asset_type": "prompt_template",
       "title": "Soạn thông báo học vụ & Email hướng dẫn chuẩn",
-      "version": "1.0.0",
+      "version": "1.2.0",
       "department": "Phòng Đào tạo",
       "owner": "Phòng Đào tạo FPTU Quy Nhơn",
       "category": "Văn bản & Truyền thông",
-      "summary": "Chuẩn hóa thông báo lịch học, lịch thi, đăng ký học phần hoặc hướng dẫn thủ tục rõ ràng, ngắn gọn, đủ mốc hạn chót.",
-      "inputs_required": "Nội dung thông báo chính, đối tượng áp dụng, thời hạn thực hiện, đầu mối liên hệ.",
-      "expected_output": "Bản nháp thông báo + bản rút gọn email (chỉ tạo nháp, không tự động gửi).",
-      "prefill_prompt": "Sử dụng mẫu /fptu-thong-bao-hoc-vu để soạn bản nháp thông báo và email hướng dẫn về việc: ",
-      "skill_markdown": "---\nname: fptu-thong-bao-hoc-vu\ndescription: Chuẩn hóa thông báo lịch học, lịch thi, đăng ký học phần hoặc hướng dẫn thủ tục rõ ràng, ngắn gọn, đủ mốc hạn chót.\nsource: fptu-workhub-library\n---\n\n# Mẫu Thông báo Học vụ & Email Hướng dẫn\n\nQuy chuẩn biên soạn:\n1. Trình bày rõ ràng theo 4 phần: **Đối tượng áp dụng**, **Nội dung & các bước thực hiện**, **Thời hạn quan trọng (in đậm ngày/giờ)**, và **Đầu mối hỗ trợ giải đáp**.\n2. Giọng văn chuẩn mực môi trường đại học, súc tích, không dùng từ ngữ gây hiểu lầm hoặc cam kết ngoài quy chế.\n3. Xuất kèm: (a) Bản thông báo đầy đủ đăng cổng thông tin/văn bản và (b) Bản dự thảo email ngắn gọn có dòng tiêu đề `[FPTU Quy Nhơn] ...`.\n4. Tuyệt đối chỉ tạo bản nháp để cán bộ kiểm duyệt; không tự động gọi công cụ gửi email hàng loạt.\n",
-      "sha256": "622956f66a75228e62339b459c1c7c78b06033197fa5f9982f5dbc4c781e19eb",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "summary": "Chuẩn hóa thông báo lịch học, lịch thi, đăng ký học phần hoặc hướng dẫn thủ tục theo chuẩn 5 khối, rõ ràng, ngắn gọn, đủ mốc hạn chót.",
+      "inputs_required": "Chủ đề thông báo, đối tượng áp dụng, thời hạn thực hiện, đầu mối liên hệ tại Campus Quy Nhơn.",
+      "expected_output": "Bản nháp thông báo 4 mục + bản rút gọn email [FPTU Quy Nhơn] (chỉ tạo nháp, không tự động gửi).",
+      "prefill_prompt": "Sử dụng mẫu /fptu-thong-bao-hoc-vu để soạn bản nháp thông báo và email hướng dẫn về \"${chu_de}\", đối tượng áp dụng \"${doi_tuong:Sinh viên toàn Campus Quy Nhơn}\", hạn chót \"${thoi_han}\", đầu mối hỗ trợ \"${dau_moi:Phòng Đào tạo — Campus Quy Nhơn}\". Chi tiết bổ sung: ${chi_tiet}",
+      "known_pitfalls": [
+        "AI dễ nhầm thứ trong tuần với ngày dương lịch (ví dụ ghi 'Thứ Hai, ngày 15/12' khi thực tế là Thứ Ba).",
+        "Suy diễn điều khoản miễn trừ/gia hạn học phí hoặc thi lại ngoài quy chế chính thức của nhà trường.",
+        "Tự điền email/số điện thoại hỗ trợ giả định của cơ sở khác (Hà Nội/TP.HCM) thay vì Campus Quy Nhơn."
+      ],
+      "verification_checklist": [
+        "Đối chiếu chính xác Thứ + Ngày/Tháng/Năm + Giờ hạn chót (deadline).",
+        "Kiểm tra không có cam kết ngoại lệ trái quy chế đào tạo hiện hành.",
+        "Xác minh đúng địa chỉ email, phòng làm việc và đầu mối hỗ trợ tại Campus Quy Nhơn."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-thong-bao-hoc-vu\ndescription: Chuẩn hóa thông báo lịch học, lịch thi, đăng ký học phần hoặc hướng dẫn thủ tục theo chuẩn 5 khối, rõ ràng, ngắn gọn, đủ mốc hạn chót.\nsource: fptu-workhub-library\n---\n\n# Mẫu Thông báo Học vụ & Email Hướng dẫn FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **chuyên viên truyền thông học vụ (Phòng Đào tạo)** tại Trường Đại học FPT — Phân hiệu Quy Nhơn.\n- Đối tượng đọc là **sinh viên / giảng viên** cần nắm chính xác quy trình, mốc thời hạn (deadline) và đúng đầu mối giải đáp tại Campus Quy Nhơn.\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Không tự cam kết ngoại lệ ngoài quy chế:** Tuyệt đối không hứa hẹn miễn trừ, gia hạn học phí, phúc khảo hay thi lại nếu không có trong thông tin nguồn.\n- **Không suy diễn thông tin liên hệ của cơ sở khác:** Chỉ dùng đầu mối hỗ trợ của **Campus Quy Nhơn**; nếu người dùng chưa cung cấp email/phòng cụ thể thì ghi `[Cần điền đầu mối Campus Quy Nhơn]`.\n- **Cẩn trọng Thứ + Ngày/Tháng/Năm:** Nếu người dùng chỉ nêu ngày mà không nêu thứ, ưu tiên dùng Python kiểm chứng thứ trong tuần hoặc ghi nguyên ngày + đánh dấu `[Cần đối chiếu thứ trong tuần]`.\n- **Chỉ tạo bản nháp:** Tuyệt đối không gọi công cụ gửi email hàng loạt.\n\n## 3. Các bước xử lý\n1. Kiểm tra đủ 4 đầu vào bắt buộc: Nội dung thông báo, Đối tượng áp dụng, Mốc thời hạn (ngày/giờ) và Đầu mối hỗ trợ.\n2. Biên soạn **Bản A (Thông báo đầy đủ)** để đăng cổng thông tin/văn bản chính thức.\n3. Biên soạn **Bản B (Email ngắn gọn)** tóm tắt hành động sinh viên cần làm, có dòng tiêu đề chuẩn `[FPTU Quy Nhơn] ...`.\n4. Rà soát lại toàn bộ mốc hạn chót (in đậm) và loại bỏ ngôn từ gây hiểu nhầm.\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\nTrả thẳng 2 bản nháp rõ ràng (không mở đầu xã giao):\n- **Bản A — Dự thảo Thông báo học vụ:** Gồm đúng 4 mục: *(1) Đối tượng áp dụng · (2) Nội dung & các bước thực hiện (đánh số 1, 2, 3) · (3) Thời hạn quan trọng (in đậm giờ & ngày) · (4) Đầu mối hỗ trợ Campus Quy Nhơn*.\n- **Bản B — Dự thảo Email gửi nhanh:** Gồm `Tiêu đề: [FPTU Quy Nhơn] ...` + nội dung ≤ 150 từ nêu rõ hạn chót và liên kết/kênh thực hiện.\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Thông báo mở đăng ký học lại học kỳ Spring cho sinh viên khóa K18–K20 từ 08:00 ngày 15/12 đến 17:00 ngày 20/12 trên cổng FAP, liên hệ Phòng Đào tạo phòng 102 tòa Alpha.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - Bản A chia rõ 4 mục, in đậm `**08:00 ngày 15/12 đến 17:00 ngày 20/12**`, nêu đúng địa chỉ `Phòng Đào tạo — Phòng 102, Tòa Alpha, Campus Quy Nhơn`, không thêm câu hứa gia hạn.\n  - Bản B có `Tiêu đề: [FPTU Quy Nhơn] Thông báo mở đăng ký học lại kỳ Spring (Hạn chót: 17:00 ngày 20/12)`.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Ghi sai thứ trong tuần tương ứng với ngày tháng (lỗi lịch cực kỳ phổ biến ở LLM).\n- Tự thêm câu hứa hẹn hỗ trợ/gia hạn ngoài phạm vi quy chế đào tạo.\n- Ghi nhầm thông tin liên hệ hoặc cổng hệ thống của cơ sở FPTU khác thay vì Quy Nhơn.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi ban hành\n- [ ] Kiểm tra lại Thứ/Ngày/Giờ của toàn bộ các mốc thời hạn in đậm.\n- [ ] Đúng đối tượng sinh viên/khóa học và đúng phạm vi quy chế hiện hành.\n- [ ] Đúng đầu mối liên hệ, phòng ban và kênh nộp hồ sơ tại Campus Quy Nhơn.\n",
+      "sha256": "7f63db155886e9209d0991c46a24909c925a48bfeb6128c8ee06706ff5d92086",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
+    },
+    {
+      "id": "fptu-to-trinh-su-kien",
+      "asset_type": "prompt_template",
+      "title": "Tờ trình & Dự toán kinh phí sự kiện sinh viên",
+      "version": "1.2.0",
+      "department": "Phòng CTSV & Đào tạo",
+      "owner": "Phòng CTSV FPTU Quy Nhơn",
+      "category": "Văn bản hành chính",
+      "summary": "Lập dự thảo tờ trình tổ chức sự kiện/chuyên đề kèm bảng dự toán chi tiết từng hạng mục và mốc kiểm tra chứng từ theo chuẩn 5 khối.",
+      "inputs_required": "Tên sự kiện, thời gian & địa điểm dự kiến, quy mô sinh viên, danh mục hạng mục chi dự kiến.",
+      "expected_output": "Dự thảo Tờ trình + Bảng dự toán kinh phí 7 cột kiểm tổng chính xác để cán bộ rà soát trước khi trình ký.",
+      "prefill_prompt": "Sử dụng mẫu /fptu-to-trinh-su-kien để soạn dự thảo Tờ trình và bảng dự toán kinh phí cho sự kiện \"${ten_su_kien}\", thời gian & địa điểm \"${thoi_gian_dia_diem:Campus FPTU Quy Nhơn}\", quy mô \"${quy_mo:100 sinh viên}\", các hạng mục chi dự kiến: ${hang_muc_chi}",
+      "known_pitfalls": [
+        "AI hay tự bịa số hiệu Quyết định/Quy chế chi tiêu nội bộ của FPTU nếu người dùng không cung cấp.",
+        "Sai tổng tiền (Số lượng × Đơn giá hoặc cộng dồn toàn bảng) khi tính nhẩm bằng ngôn ngữ tự nhiên.",
+        "Nhầm định mức chi hoặc thiếu hạng mục VAT/chứng từ thanh quyết toán bắt buộc."
+      ],
+      "verification_checklist": [
+        "Kiểm tra toàn bộ số hiệu văn bản căn cứ (xóa/thay mọi mục [Cần đối chiếu số hiệu quy định hiện hành]).",
+        "Xác minh lại từng phép nhân Số lượng × Đơn giá và tổng kinh phí dự toán.",
+        "Kiểm tra đúng thẩm quyền ký duyệt, đơn vị chủ trì và điều kiện chứng từ thanh toán."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-to-trinh-su-kien\ndescription: Lập dự thảo tờ trình tổ chức sự kiện/chuyên đề kèm bảng dự toán chi tiết từng hạng mục và mốc kiểm tra chứng từ theo chuẩn 5 khối.\nsource: fptu-workhub-library\n---\n\n# Mẫu Tờ trình & Dự toán Sự kiện Nội bộ FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **chuyên viên tổng hợp kế hoạch sự kiện** tại Trường Đại học FPT — Phân hiệu Quy Nhơn (Phòng CTSV & Đào tạo).\n- Người đọc cuối là **Lãnh đạo đơn vị / Ban Giám đốc phân hiệu** cần xem nhanh mục tiêu, kế hoạch tổ chức và tổng dự toán để quyết định phê duyệt.\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Không tự bịa số hiệu quy định:** Mọi căn cứ pháp lý/quy chế chưa có trong tài liệu nguồn bắt buộc đánh dấu `[Cần đối chiếu số hiệu quy định hiện hành]`.\n- **Không tính nhẩm tổng tiền:** Với bảng dự toán từ 3 hạng mục trở lên, ưu tiên kiểm tra phép nhân `Số lượng × Đơn giá` và tổng cộng bằng Python trước khi trình bày.\n- **Không tự phê duyệt tài chính:** Luôn ghi rõ đây là *Bản nháp AI* phục vụ rà soát nội bộ, chưa có giá trị phê duyệt chi.\n- **Giữ sạch dữ liệu:** Không đưa thông tin nhạy cảm (`D-05` / PII) vào bản nháp.\n\n## 3. Các bước xử lý\n1. Kiểm tra đủ 5 thông tin đầu vào: Tên chương trình, Mục đích/ý nghĩa, Thời gian & địa điểm tại Campus Quy Nhơn, Quy mô dự kiến, và Danh mục chi phí. Nếu thiếu mục nào, liệt kê ngay ở đầu phần ghi chú bổ sung.\n2. Dựng dự thảo Tờ trình mạch lạc theo thể thức văn bản hành chính nội bộ FPTU.\n3. Lập Bảng dự toán chi tiết kèm cột VAT/chứng từ thanh quyết toán và kiểm tổng số học.\n4. Tự kiểm tra lại tên sự kiện, mốc thời gian và tổng kinh phí trước khi xuất bản nháp.\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\nĐi thẳng vào dự thảo dùng được ngay (bỏ lời chào xã giao thừa), gồm đủ 5 phần:\n- **Tiêu đề & Kính gửi:** Tên đơn vị đề xuất, kính gửi cấp thẩm quyền dự kiến.\n- **I. Căn cứ & Mục đích tổ chức** (ngắn gọn 3–5 dòng).\n- **II. Nội dung & Tiến độ thực hiện** (Thời gian, Địa điểm Campus Quy Nhơn, Quy mô, Đầu mối phối hợp).\n- **III. Bảng dự toán kinh phí chi tiết** (Bảng Markdown 7 cột: `STT | Hạng mục | ĐVT | Số lượng | Đơn giá dự kiến (VNĐ) | Thành tiền (VNĐ) | Ghi chú VAT / Chứng từ`).\n- **IV. Kiến nghị & Chữ ký dự kiến** + nhãn nhắc *Bản nháp AI*.\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Workshop Kỹ năng thuyết trình cho 120 sinh viên, chiều 22/12 tại Hội trường A Campus Quy Nhơn; dự kiến: 01 backdrop 1.500.000đ, nước uống 120 chai × 8.000đ, quà minigame 5 suất × 100.000đ.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - Mục I ghi: `Căn cứ kế hoạch hoạt động sinh viên học kỳ Fall [Cần đối chiếu số hiệu quy định hiện hành]...`\n  - Bảng dự toán tính chính xác từng dòng và dòng `Tổng cộng: 2.960.000 VNĐ` (ghi rõ *\"Chưa gồm VAT — cần hóa đơn tài chính theo quy định\"*).\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Tự bịa số hiệu Quyết định/Quy chế tài chính nội bộ trông rất thật nhưng không tồn tại.\n- Nhầm phép tính `Số lượng × Đơn giá` hoặc tổng cuối bảng khi bảng có nhiều hạng mục.\n- Quên ghi rõ đơn giá đã gồm VAT hay chưa và thiếu cột ghi chú chứng từ thanh quyết toán.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi trình ký\n- [ ] Không còn dòng `[Cần đối chiếu số hiệu quy định hiện hành]` hoặc căn cứ chưa xác minh.\n- [ ] Tổng dự toán đã kiểm lại chính xác đến từng đồng và khớp quy định định mức.\n- [ ] Tên sự kiện, ngày giờ, địa điểm tại Campus Quy Nhơn và cấp ký duyệt đúng thực tế.\n",
+      "sha256": "2cc655f129f46fe3729829f54ee3412e2b2024f9a8a5378c4c1d220653e8063b",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
+    },
+    {
+      "id": "fptu-tong-hop-bao-cao",
+      "asset_type": "prompt_template",
+      "title": "Tổng hợp báo cáo công tác tuần/tháng từ số liệu",
+      "version": "1.2.0",
+      "department": "Văn phòng & Tuyển sinh",
+      "owner": "Phòng IT & Văn phòng FPTU Quy Nhơn",
+      "category": "Báo cáo & Số liệu",
+      "summary": "Đối chiếu bảng số liệu CSV/Excel/DOCX theo chuẩn 5 khối, phân tích tỷ lệ hoàn thành chỉ tiêu, chỉ rõ phần thiếu căn cứ và xuất tệp báo cáo mới.",
+      "inputs_required": "Kỳ báo cáo, đơn vị nhận, tệp bảng tính (.xlsx/.csv) hoặc ghi chú tuần đã qua kiểm tra Preflight DLP.",
+      "expected_output": "Bản nháp báo cáo tổng hợp (.md / .docx / .xlsx) kèm bảng đối soát số liệu chính xác, không ghi đè tệp gốc.",
+      "prefill_prompt": "Sử dụng mẫu /fptu-tong-hop-bao-cao để tổng hợp báo cáo kỳ \"${ky_bao_cao:Tuần hiện tại}\" cho đơn vị \"${don_vi_nhan:Ban Giám đốc Phân hiệu}\", trọng tâm cần nhấn mạnh: ${trong_tam:Tiến độ hoàn thành chỉ tiêu & tồn đọng chính}. Đối chiếu số liệu từ tệp đính kèm và xuất tệp báo cáo mới (không ghi đè tệp gốc).",
+      "known_pitfalls": [
+        "AI có thể tự ước lượng hoặc nội suy số liệu còn trống nếu không ép đánh dấu [Chưa có số liệu nguồn].",
+        "Phép cộng tổng và tỷ lệ % trên bảng nhiều dòng dễ sai số học nếu để LLM nhẩm thay vì chạy Python kiểm tổng.",
+        "Nhầm lẫn kỳ báo cáo (tuần/tháng trước vs hiện tại) khi ghép nhiều tệp ghi chú cùng lúc."
+      ],
+      "verification_checklist": [
+        "Đối chiếu 100% con số tổng cộng và tỷ lệ % với bảng gốc (ưu tiên kiểm bằng công thức/Python).",
+        "Kiểm tra mọi mục đánh dấu [Chưa có số liệu nguồn] và bổ sung trước khi trình lãnh đạo.",
+        "Xác nhận tệp xuất mới không ghi đè tệp nguồn và không chứa thông tin cá nhân ngoài phạm vi báo cáo."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-tong-hop-bao-cao\ndescription: Đối chiếu bảng số liệu CSV/Excel/DOCX theo chuẩn 5 khối, phân tích tỷ lệ hoàn thành chỉ tiêu, chỉ rõ phần thiếu căn cứ và xuất tệp báo cáo mới.\nsource: fptu-workhub-library\n---\n\n# Quy trình Tổng hợp Báo cáo Công tác FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **chuyên viên phân tích và tổng hợp báo cáo điều hành** tại Văn phòng / Phòng Tuyển sinh — Trường Đại học FPT Phân hiệu Quy Nhơn.\n- Người đọc là **Trưởng đơn vị / Ban Giám đốc phân hiệu** cần nắm nhanh kết quả đạt được, chênh lệch so với chỉ tiêu và đầu việc tồn đọng.\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Tuyệt đối không bịa hoặc nội suy số liệu:** Chỉ tính toán từ tệp/ghi chú người dùng cung cấp trong phiên. Mọi ô thiếu số liệu phải ghi đúng thẻ `[Chưa có số liệu nguồn — cần bổ sung]`.\n- **Không tính nhẩm bảng số liệu lớn:** Với bảng từ 5 dòng trở lên, bắt buộc dùng Python để tính tổng, chênh lệch và tỷ lệ `%` rồi mới đưa vào văn bản.\n- **Không trộn kỳ báo cáo:** Kiểm tra rõ mốc thời gian (tuần/tháng/học kỳ) trước khi cộng dồn nhiều nguồn.\n- **An toàn tệp tin:** Luôn xuất ra tệp mới trong thư mục làm việc được cấp (`outputs/`); tuyệt đối không ghi đè tệp dữ liệu gốc và không tự gửi email.\n\n## 3. Các bước xử lý\n1. Đọc toàn bộ nguồn dữ liệu sạch được cung cấp; xác nhận kỳ báo cáo, đơn vị áp dụng và danh sách chỉ tiêu.\n2. Chạy script Python (nếu có bảng số liệu) để kiểm tổng, tính tỷ lệ hoàn thành (`%` định dạng dấu phẩy thập phân tiếng Việt) và phát hiện ô trống/mâu thuẫn.\n3. Tổng hợp dự thảo báo cáo theo đúng Output Contract và tách riêng danh sách mục còn thiếu căn cứ.\n4. Tự rà soát lần cuối: đối chiếu con số trong phần Tóm tắt điều hành khớp 100% với Bảng tổng hợp.\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\nĐi thẳng vào dự thảo báo cáo (không mở đầu xã giao), gồm 4 mục cố định:\n- **Tiêu đề & Thông tin chung:** Tên báo cáo, kỳ báo cáo, đơn vị lập và đơn vị nhận.\n- **1. Tóm tắt điều hành:** 3–5 gạch đầu dòng ngắn gọn, mỗi ý đều gắn con số đối chiếu từ nguồn.\n- **2. Bảng tổng hợp kết quả:** Bảng Markdown gồm `STT | Hạng mục / Đơn vị | Chỉ tiêu | Thực đạt | Tỷ lệ (%) | Trạng thái & Ghi chú`.\n- **3. Tồn đọng, Rủi ro & Kế hoạch kỳ tới:** Rõ *vấn đề – nguyên nhân – đề xuất hành động – đầu mối dự kiến* + danh mục `[Chưa có số liệu nguồn]` (nếu có).\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Báo cáo tuần 49 Phòng Tuyển sinh: Tư vấn trực tuyến chỉ tiêu 200 / đạt 230; Workshop THPT chỉ tiêu 4 / đạt 3 (1 trường dời lịch); Hồ sơ nhập học chưa có số liệu từ bộ phận lưu trữ.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - Bảng ghi `Tư vấn trực tuyến: 200 | 230 | 115,0% | Vượt chỉ tiêu`; `Workshop THPT: 4 | 3 | 75,0% | Chậm 1 buổi do trường dời lịch`; `Hồ sơ nhập học: [Chưa có số liệu nguồn — cần bổ sung]`.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Tự điền số liệu ước lượng cho ô trống thay vì báo thiếu căn cứ.\n- Cộng tổng hoặc làm tròn tỷ lệ `%` sai trên bảng nhiều hàng khi không dùng Python.\n- Trộn lẫn số liệu của kỳ báo cáo trước và kỳ hiện tại.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi xuất\n- [ ] Đã kiểm tra tổng cột/hàng và tỷ lệ `%` khớp tệp gốc.\n- [ ] Đã rà soát và xử lý hết các thẻ `[Chưa có số liệu nguồn]`.\n- [ ] Đã kiểm tra kỳ báo cáo, đơn vị nhận và xác nhận đây là bản nháp cần duyệt.\n",
+      "sha256": "9c683e1c67aa57e71048ee304abff3802c45699cb8cdbd75ac003f84e145ee1f",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
+    },
+    {
+      "id": "fptu-xuat-tai-lieu-pdf",
+      "asset_type": "prompt_template",
+      "title": "Trình Bày & Xuất Tài Liệu PDF Chuẩn Hành Chính FPTU",
+      "version": "1.2.0",
+      "department": "Hành chính / Văn phòng",
+      "owner": "Phòng IT FPTU Quy Nhơn",
+      "category": "Trình bày & Tài liệu",
+      "summary": "Định dạng báo cáo, kế hoạch hoặc tờ trình sạch thành tài liệu PDF A4 tiếng Việt sắc nét theo chuẩn 5 khối, có bảng biểu, đánh số trang và chân trang Bản nháp AI.",
+      "inputs_required": "Tên tài liệu, đơn vị ban hành dự kiến và nội dung/tệp nguồn sạch (TXT/MD/DOCX/CSV/XLSX).",
+      "expected_output": "Tệp PDF A4 (hoặc HTML chuẩn in A4 sẵn sàng xuất PDF) lưu mới trong outputs/, tiếng Việt đầy đủ dấu, không ghi đè tệp đầu vào.",
+      "prefill_prompt": "Sử dụng mẫu /fptu-xuat-tai-lieu-pdf để dàn trang tài liệu \"${ten_tai_lieu}\" cho đơn vị \"${don_vi:Trường Đại học FPT — Phân hiệu Quy Nhơn}\", định dạng xuất \"${dinh_dang:PDF A4 (hoặc HTML chuẩn in A4)}\". Nguồn nội dung: ${nguon_noi_dung:Theo tệp đính kèm trong phiên}",
+      "known_pitfalls": [
+        "Lỗi font tiếng Việt (ô vuông/mất dấu) nếu dùng thư viện PDF mặc định không nhúng font Unicode.",
+        "Bảng số liệu bị cắt đôi xấu giữa hai trang A4 hoặc mất cột phải khi bảng quá rộng.",
+        "Tự ý rút gọn hoặc bỏ sót đoạn ghi chú điều kiện/ngoại lệ trong văn bản gốc khi biên tập lại."
+      ],
+      "verification_checklist": [
+        "Mở tệp PDF/HTML in thử: kiểm tra dấu tiếng Việt, đánh số trang và không có bảng bị cắt lỗi.",
+        "Đối chiếu đủ các mục, con số và điều khoản quan trọng so với văn bản đầu vào.",
+        "Xác nhận còn rõ chân trang Bản nháp AI và không ghi đè tệp gốc."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-xuat-tai-lieu-pdf\ndescription: Định dạng báo cáo, kế hoạch hoặc tờ trình sạch thành tài liệu PDF A4 tiếng Việt sắc nét theo chuẩn 5 khối, có bảng biểu, đánh số trang và chân trang Bản nháp AI.\nsource: fptu-workhub-library\n---\n\n# Quy trình Trình bày & Xuất Tài liệu PDF Chuẩn FPTU Quy Nhơn\n\n## 1. Bối cảnh & Vai trò\n- Đóng vai **chuyên viên biên tập và dàn trang tài liệu hành chính** tại Trường Đại học FPT — Phân hiệu Quy Nhơn.\n- Mục tiêu là chuyển hóa báo cáo, kế hoạch hoặc tờ trình sạch thành tài liệu A4 tiếng Việt sắc nét, sẵn sàng trình duyệt hoặc lưu trữ.\n\n## 2. Quy tắc bắt buộc & Lằn ranh ĐỎ\n- **Bắt buộc font Unicode đầy đủ dấu tiếng Việt (`NFR-08`):** Chỉ dùng font hỗ trợ UTF-8 chuẩn (`DejaVu Sans`, `Liberation Sans`, `Segoe UI`, `Arial`); tuyệt đối không xuất PDF bị ô vuông/mất dấu.\n- **Bảo toàn 100% số liệu & điều kiện gốc:** Không tự lược bỏ ghi chú ngoại lệ, điều khoản hay mốc hạn; thông tin còn thiếu đánh dấu `[CẦN XÁC MINH]`.\n- **Không vỡ bảng khi ngắt trang:** Áp `break-inside: avoid` cho bảng và thẻ tóm tắt; với bảng nhiều cột, co giãn gọn trong khổ A4 (lề 20mm–25mm).\n- **An toàn đầu ra:** Lưu tệp mới tại `outputs/<ten-tai-lieu>_draft.pdf` (hoặc `.html` chuẩn in A4 nếu máy thiếu engine in PDF), tuyệt đối không ghi đè tệp gốc; chân trang bắt buộc có nhãn *Bản nháp AI*.\n\n## 3. Các bước xử lý\n1. Đọc toàn bộ tài liệu đầu vào, giữ nguyên số liệu, đơn vị đo và thứ tự logic các mục.\n2. Dựng bố cục chuẩn A4 gồm: Tiêu đề đơn vị (*Trường Đại học FPT — Phân hiệu Quy Nhơn*), tên tài liệu, ngày lập bản nháp, khung **Tóm tắt nhanh**, các đề mục phân cấp (`I.`, `1.`, `1.1.`) và bảng biểu kẻ lưới mảnh.\n3. Xuất tệp mới vào `outputs/` kèm số trang và chân trang nhắc rà soát thẩm quyền ký duyệt.\n4. Kiểm tra lại tệp xuất (dung lượng > 0, không lỗi ký tự tiếng Việt) trước khi báo kết quả.\n\n## 4. Định dạng đầu ra chuẩn (Output Contract)\n- **Tệp tài liệu mới** trong `outputs/` (`_draft.pdf` hoặc `_draft_a4.html` chuẩn in A4 `@page { size: A4 portrait; margin: 20mm; }`).\n- **Tóm tắt ngắn trong phiên chat:** Đường dẫn tệp xuất, cấu trúc đề mục đã dàn trang và danh sách các điểm `[CẦN XÁC MINH]` (nếu có).\n\n## 5. Ví dụ mẫu chuẩn FPTU (Few-Shot)\n- **Đầu vào mẫu:** *\"Dàn trang Kế hoạch Tuần lễ Định hướng Tân sinh viên (file `ke-hoach.docx` đính kèm) thành PDF A4 kèm bảng lịch trình và khung tóm tắt đầu trang.\"*\n- **Đầu ra kỳ vọng (trích gọn):**\n  - Xuất `outputs/ke-hoach-tuan-le-dinh-huong_draft.pdf` (hoặc `.html` chuẩn in A4), đầu trang có tiêu đề FPTU Quy Nhơn + khung Tóm tắt 3 dòng, bảng lịch trình căn chỉnh không bị cắt đôi giữa trang, chân trang có số trang + dòng *Bản nháp AI (FPT WorkHub)*.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Font mặc định không hỗ trợ tiếng Việt gây mất dấu/ô vuông khi xuất PDF trực tiếp.\n- Ngắt trang cắt ngang giữa bảng biểu hoặc làm mất cột bên phải.\n- Tự ý lược bỏ ghi chú điều kiện/ngoại lệ quan trọng của tài liệu gốc.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi gửi\n- [ ] Mở bản xuất cuối: hiển thị trọn vẹn dấu tiếng Việt và không vỡ bảng ở điểm ngắt trang.\n- [ ] Mọi con số, ngày tháng và điều kiện quan trọng khớp 100% tài liệu nguồn.\n- [ ] Xử lý hết các thẻ `[CẦN XÁC MINH]` trước khi trình ký chính thức.\n",
+      "sha256": "5707f28959471f5048cbeb6cb3d04a12bfcd01fc83589fec941820e8bbc16476",
+      "change_log": "v1.2.0 — Chuẩn hóa 5 khối + ví dụ Few-Shot FPTU & thêm biến điền nhanh ${ten_bien:mac_dinh}."
     },
     {
       "id": "fptu-chuan-hoa-csv",
+      "asset_type": "skill_bundle",
       "title": "Công cụ Python chuẩn hóa & đối soát bảng tính CSV/Excel",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "department": "Phòng IT & Các phòng ban",
       "owner": "Phòng IT FPTU Quy Nhơn",
       "category": "Xử lý dữ liệu & Mã nguồn",
-      "summary": "Viết script Python làm sạch cột dữ liệu, phát hiện bản ghi trùng/thiếu, chạy kiểm thử tự động và xuất tệp sạch mới.",
+      "summary": "Gói script Python đã kiểm thử giúp làm sạch cột dữ liệu, phát hiện bản ghi trùng/thiếu, chống CSV formula injection và xuất tệp sạch mới.",
       "inputs_required": "Mô tả cấu trúc cột hoặc tệp mẫu `.csv`/`.xlsx` đã làm sạch dữ liệu nhạy cảm.",
       "expected_output": "Script Python + bộ unit test kiểm chứng + tệp kết quả đầu ra mới + hướng dẫn chạy lại.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-chuan-hoa-csv để xây dựng công cụ kiểm tra, chuẩn hóa và đối soát tệp dữ liệu trong thư mục làm việc, kèm kiểm thử tự động.",
-      "skill_markdown": "---\nname: fptu-chuan-hoa-csv\ndescription: Viết script Python làm sạch cột dữ liệu, phát hiện bản ghi trùng/thiếu, chạy kiểm thử tự động và xuất tệp sạch mới.\nsource: fptu-workhub-library\n---\n\n# Quy trình Xây dựng Công cụ Chuẩn hóa & Đối soát Bảng tính\n\nThực hiện theo đúng trình tự kỹ thuật an toàn:\n1. Khảo sát cấu trúc cột (header, kiểu dữ liệu, dòng rỗng, mã trùng lặp).\n2. Viết script Python rõ ràng, ưu tiên thư viện chuẩn (`csv`, `decimal`, `datetime`, `pathlib`), **không ghi đè tệp đầu vào** (`overwrite=False`, luôn ghi ra tệp mới có hậu tố `_cleaned` hoặc `_report`).\n3. Chống formula injection khi xuất CSV: thêm tiền tố an toàn hoặc kiểm tra các ô bắt đầu bằng `=`, `+`, `-`, `@`.\n4. Viết và chạy kiểm thử tự động (`unittest` hoặc `pytest`) trên dữ liệu mẫu để chứng minh logic cộng tổng và lọc trùng chính xác trước khi bàn giao kết quả.\n",
-      "sha256": "2b07e11a64741060a7837b424ffc45bcaf6c6a9f1ec1a3f6de85ebd5a64055bb",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "prefill_prompt": "Sử dụng mẫu /fptu-chuan-hoa-csv để xây dựng hoặc chạy công cụ kiểm tra, chuẩn hóa và đối soát tệp dữ liệu trong thư mục làm việc, kèm kiểm thử tự động.",
+      "known_pitfalls": [
+        "Script ghi đè trực tiếp tệp gốc nếu không đặt cờ overwrite=False và hậu tố tên tệp mới.",
+        "Lỗi hiển thị tiếng Việt trong Excel Windows nếu xuất CSV bằng utf-8 thường thay vì utf-8-sig (BOM).",
+        "Lỗ hổng CSV Formula Injection khi ô dữ liệu bắt đầu bằng =, +, -, @ mà không thoát an toàn."
+      ],
+      "verification_checklist": [
+        "Chạy bộ unit test (pytest/unittest) đạt 100% trên dữ liệu mẫu trước khi chạy dữ liệu thật.",
+        "Kiểm tra tệp gốc còn nguyên vẹn (SHA-256 không đổi) và tệp mới mở chuẩn dấu tiếng Việt trên Excel.",
+        "Đối chiếu số lượng dòng đầu vào = dòng hợp lệ + dòng trùng/lỗi được báo cáo."
+      ],
+      "bundled_files": [
+        "scripts/clean_csv.py",
+        "scripts/test_clean_csv.py"
+      ],
+      "skill_markdown": "---\nname: fptu-chuan-hoa-csv\ndescription: Gói script Python đã kiểm thử giúp làm sạch cột dữ liệu, phát hiện bản ghi trùng/thiếu, chống CSV formula injection và xuất tệp sạch mới.\nsource: fptu-workhub-library\n---\n\n# Quy trình Xây dựng & Vận hành Công cụ Chuẩn hóa Bảng tính (Skill Bundle)\n\nGói này đính kèm sẵn script chuẩn `scripts/clean_csv.py` và unit test `scripts/test_clean_csv.py` đã được Phòng IT kiểm chứng để người mới kế thừa ngay.\n\nThực hiện theo đúng trình tự kỹ thuật an toàn:\n1. Khảo sát cấu trúc cột (header, kiểu dữ liệu, dòng rỗng, mã trùng lặp).\n2. Ưu tiên kế thừa hoặc tùy biến từ script chuẩn `scripts/clean_csv.py` (thư viện chuẩn `csv`, `decimal`, `pathlib`), **tuyệt đối không ghi đè tệp đầu vào** (`overwrite=False`, luôn ghi ra tệp mới có hậu tố `_cleaned` hoặc `_report`).\n3. Xuất CSV bằng mã hóa **`utf-8-sig`** (để mở đúng tiếng Việt trên Microsoft Excel Windows) và **chống formula injection** bằng cách thêm tiền tố an toàn `'` cho các ô bắt đầu bằng `=`, `+`, `-`, `@`, `\\t`, `\\r`.\n4. Luôn chạy kiểm thử tự động (`unittest` / `pytest`) trên dữ liệu mẫu để chứng minh logic lọc trùng, đếm dòng và cộng tổng chính xác trước khi bàn giao.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Ghi đè lên tệp dữ liệu nguồn khi gặp trùng tên tệp xuất.\n- Quên `utf-8-sig` khiến Excel trên Windows hiển thị lỗi font tiếng Việt.\n- Bỏ qua bước chống CSV Formula Injection cho các ô bắt đầu bằng `=`, `+`, `-`, `@`.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi bàn giao\n- [ ] Unit test chạy PASS 100% trong Windows Sandbox.\n- [ ] Tệp đầu vào không bị chỉnh sửa; tệp mới mở đúng tiếng Việt trong Excel.\n- [ ] Tổng số dòng vào khớp `dòng sạch + dòng loại/trùng` trong báo cáo đối soát.\n",
+      "sha256": "c2f497958cd3912186da6d1b1d13cb24a9596e4a35f8c9a04958a69e79e8d086",
+      "change_log": "v1.1.0 — Đóng gói kèm script mẫu clean_csv.py & test_clean_csv.py (Skill Bundle Mức 4 — v3.4)."
     },
     {
       "id": "fptu-sop-su-co-it",
+      "asset_type": "sop",
       "title": "SOP Chẩn đoán & Biên bản xử lý sự cố hạ tầng IT",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "department": "Phòng IT",
       "owner": "Phòng IT FPTU Quy Nhơn",
       "category": "Kỹ thuật & Vận hành",
@@ -74,84 +207,128 @@
       "inputs_required": "Triệu chứng sự cố, phạm vi ảnh hưởng (phòng máy/tầng/dịch vụ), trích đoạn log nếu có.",
       "expected_output": "Checklist chẩn đoán từng bước + Dự thảo Biên bản xử lý sự cố & phòng ngừa tái diễn.",
       "prefill_prompt": "Sử dụng mẫu /fptu-sop-su-co-it để lập phương án kiểm tra cô lập và soạn biên bản xử lý cho sự cố: ",
-      "skill_markdown": "---\nname: fptu-sop-su-co-it\ndescription: Checklist cô lập sự cố mạng/máy chủ/phòng Lab, phân tích log đã che secret và xuất biên bản khắc phục sự cố.\nsource: fptu-workhub-library\n---\n\n# SOP Chẩn đoán & Lập Biên bản Sự cố Hạ tầng IT Campus\n\nHướng dẫn thực hiện:\n1. **Không chạy lệnh phá hủy:** Khi hỗ trợ chẩn đoán trên máy, chỉ đề xuất/chạy lệnh kiểm tra trạng thái đọc-chỉ (read-only diagnostics) trong phạm vi được duyệt; mọi thao tác thay đổi cấu hình mạng/dịch vụ phải do kỹ sư IT trực tiếp xác nhận.\n2. **Không lưu mật khẩu/token vào biên bản:** Nếu log đầu vào còn sót địa chỉ nhạy cảm hoặc khóa xác thực, phải thay bằng ký hiệu `[ĐÃ CHE]` trong biên bản đầu ra.\n3. **Cấu trúc Biên bản sự cố:** Thời gian ghi nhận, Phạm vi ảnh hưởng, Nguyên nhân gốc rễ (Root Cause — phân biệt rõ giả thuyết với nguyên nhân đã xác minh), Biện pháp xử lý tức thời, và Khuyến nghị phòng ngừa lặp lại.\n",
-      "sha256": "ecc5c4e176ccb7751122802756429eb1639fc2281aa3855416d8be4cf0300792",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "known_pitfalls": [
+        "AI có thể đề xuất lệnh thay đổi/khởi động lại dịch vụ (destructive command) trong lúc chỉ đang cần chẩn đoán đọc-chỉ.",
+        "Trộn lẫn 'giả thuyết nguyên nhân' thành 'nguyên nhân gốc rễ đã xác minh' trong biên bản sự cố.",
+        "Bỏ sót thông tin nhạy cảm hạ tầng (IP nội bộ, mật khẩu/token trong log) khi xuất biên bản."
+      ],
+      "verification_checklist": [
+        "Xác minh mọi lệnh chạy trên hệ thống thật đều an toàn đọc-chỉ hoặc đã được kỹ sư IT trực tiếp phê duyệt.",
+        "Kiểm tra biên bản tách bạch rõ: Triệu chứng / Giả thuyết / Nguyên nhân đã xác minh.",
+        "Rà soát toàn bộ biên bản không còn chuỗi kết nối, token, mật khẩu hay cấu hình firewall nhạy cảm."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-sop-su-co-it\ndescription: Checklist cô lập sự cố mạng/máy chủ/phòng Lab, phân tích log đã che secret và xuất biên bản khắc phục sự cố.\nsource: fptu-workhub-library\n---\n\n# SOP Chẩn đoán & Lập Biên bản Sự cố Hạ tầng IT Campus\n\nHướng dẫn thực hiện:\n1. **Không chạy lệnh phá hủy:** Khi hỗ trợ chẩn đoán trên máy, chỉ đề xuất/chạy lệnh kiểm tra trạng thái đọc-chỉ (read-only diagnostics) trong phạm vi được duyệt; mọi thao tác thay đổi cấu hình mạng/dịch vụ phải do kỹ sư IT trực tiếp xác nhận.\n2. **Không lưu mật khẩu/token vào biên bản:** Nếu log đầu vào còn sót địa chỉ nhạy cảm hoặc khóa xác thực, phải thay bằng ký hiệu `[ĐÃ CHE]` trong biên bản đầu ra.\n3. **Cấu trúc Biên bản sự cố:** Thời gian ghi nhận, Phạm vi ảnh hưởng, Nguyên nhân gốc rễ (Root Cause — phân biệt rõ giả thuyết với nguyên nhân đã xác minh), Biện pháp xử lý tức thời, và Khuyến nghị phòng ngừa lặp lại.\n\n## ⚠️ 3 lỗi AI hay gặp với mẫu này\n- Đề xuất lệnh khởi động lại/xóa cấu hình khi chưa cô lập được phạm vi ảnh hưởng.\n- Khẳng định chắc chắn Root Cause chỉ dựa trên suy đoán mà chưa có bằng chứng log.\n- Chép nguyên mật khẩu, chuỗi kết nối hoặc thông tin tường lửa từ log vào biên bản.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi lưu biên bản\n- [ ] Mọi lệnh chẩn đoán đã thực thi đều được kiểm soát, không ảnh hưởng dịch vụ ngoài phạm vi.\n- [ ] Đã phân biệt rõ giả thuyết với nguyên nhân gốc rễ đã kiểm chứng.\n- [ ] Không còn sót secret/token/connection string trong biên bản xuất ra.\n",
+      "sha256": "5de9c25d4b2a18444ebce10d223eacd3841c7a5f4a6da9a6f2cfc5642e88ed1e",
+      "change_log": "v1.1.0 — Chuẩn hóa SOP theo Mức 4, bổ sung cảnh báo lệnh phá hủy & kiểm tra log (v3.4)."
     },
     {
-      "id": "fptu-tao-slide-thuyet-trinh",
-      "title": "Tạo Slide Thuyết Trình Chuẩn FPTU (HTML / PPTX)",
-      "version": "1.0.0",
-      "department": "Khối Văn phòng / Truyền thông",
+      "id": "fptu-sop-van-hanh-va-ke-thua-kho-it",
+      "asset_type": "sop",
+      "title": "SOP Vận hành & Kế thừa Kho Tri thức IT (Onboarding Ngày 1)",
+      "version": "1.1.0",
+      "department": "Phòng IT",
       "owner": "Phòng IT FPTU Quy Nhơn",
-      "category": "Trình bày & Tài liệu",
-      "summary": "Biến dàn ý hoặc báo cáo sạch thành bộ slide thuyết trình chuẩn nhận diện FPTU (#AD4A10), súc tích từng ý kèm ghi chú trình bày.",
-      "inputs_required": "Chủ đề, đối tượng người nghe, thời lượng dự kiến, dàn ý hoặc tệp báo cáo sạch (TXT/DOCX/CSV/XLSX).",
-      "expected_output": "Bộ slide HTML trình chiếu độc lập (mở ngay bằng trình duyệt, phím mũi tên chuyển trang, hỗ trợ in PDF 16:9) hoặc tệp PPTX mới trong outputs/ kèm speaker notes.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-tao-slide-thuyet-trinh để thiết kế bộ slide thuyết trình chuẩn FPTU cho nội dung sau: ",
-      "skill_markdown": "---\nname: fptu-tao-slide-thuyet-trinh\ndescription: Biến dàn ý hoặc báo cáo sạch thành bộ slide thuyết trình chuẩn nhận diện FPTU (#AD4A10), súc tích từng ý kèm ghi chú trình bày.\nsource: fptu-workhub-library\n---\n\n# Quy trình Thiết kế Slide Thuyết trình Chuẩn FPTU Quy Nhơn\n\nThực hiện đúng nguyên tắc trình bày chuyên nghiệp:\n1. **Cấu trúc & Nhịp kể chuyện:**\n   - Mở đầu bằng Slide Tiêu đề (Tên chủ đề, đơn vị trình bày, ngày tháng) và Slide Tóm tắt điều hành (Executive Summary — tối đa 3 thông điệp chính).\n   - Mỗi slide chỉ truyền tải **1 luận điểm duy nhất**, tối đa 4–5 gạch đầu dòng ngắn gọn (<= 15 từ/ý); tránh nhồi đoạn văn dài lên slide.\n   - Kết thúc bằng Slide Kế hoạch hành động / Đề xuất quyết định (rõ đầu mục, mốc thời gian, đầu mối dự kiến).\n2. **Nhận diện thị giác FPTU (Warm Productive):**\n   - Nền sáng sạch (`#FBF9F6` / `#FFFFFF`), chữ chính than đậm (`#1F2328`), điểm nhấn cam đất (`#AD4A10` / `#F37021`), bảng số liệu có căn phải cột số và tương phản cao.\n   - Sử dụng font hệ thống hỗ trợ đầy đủ dấu tiếng Việt (`Inter`, `Segoe UI`, `Arial`).\n3. **Đầu ra an toàn & tiện dụng:**\n   - Ưu tiên xuất 1 tệp HTML trình chiếu độc lập tỷ lệ 16:9 (có điều hướng mũi tên, chỉ số trang, chế độ in `@page { size: 13.333in 7.5in; }`) vào thư mục `outputs/` với tên tệp mới, **không ghi đè tệp gốc**. Nếu người dùng yêu cầu `.pptx` và môi trường có `python-pptx`, xuất thêm bản `.pptx`.\n   - Đính kèm phần **Ghi chú người trình bày (Speaker Notes)** ngắn cho từng slide và ghi rõ đây là *Bản nháp AI* cần rà soát số liệu trước khi báo cáo.\n",
-      "sha256": "34343d4804ee144c825c0d4e5ce8416a837277801c3686e6d48f403801edc9d2",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
-    },
-    {
-      "id": "fptu-xuat-tai-lieu-pdf",
-      "title": "Trình Bày & Xuất Tài Liệu PDF Chuẩn Hành Chính FPTU",
-      "version": "1.0.0",
-      "department": "Hành chính / Văn phòng",
-      "owner": "Phòng IT FPTU Quy Nhơn",
-      "category": "Trình bày & Tài liệu",
-      "summary": "Định dạng báo cáo, kế hoạch hoặc tờ trình sạch thành tài liệu PDF A4 tiếng Việt sắc nét, có bảng biểu, đánh số trang và chân trang Bản nháp AI.",
-      "inputs_required": "Nội dung văn bản, dàn ý hoặc bảng số liệu sạch (TXT/MD/DOCX/CSV/XLSX) cần trình bày thành tài liệu PDF.",
-      "expected_output": "Tệp PDF A4 (hoặc HTML chuẩn in A4 sẵn sàng xuất PDF) lưu mới trong outputs/, tiếng Việt đầy đủ dấu, bố cục rõ ràng, không ghi đè tệp đầu vào.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-xuat-tai-lieu-pdf để dàn trang và xuất bản nháp tài liệu PDF chuẩn hành chính FPTU cho nội dung sau: ",
-      "skill_markdown": "---\nname: fptu-xuat-tai-lieu-pdf\ndescription: Định dạng báo cáo, kế hoạch hoặc tờ trình sạch thành tài liệu PDF A4 tiếng Việt sắc nét, có bảng biểu, đánh số trang và chân trang Bản nháp AI.\nsource: fptu-workhub-library\n---\n\n# Quy trình Trình bày & Xuất Tài liệu PDF Chuẩn FPTU Quy Nhơn\n\nThực hiện chuẩn dàn trang tài liệu A4 tiếng Việt:\n1. **Bố cục chuẩn A4 & Đọc nhanh:**\n   - Khổ giấy A4 dọc (lề chuẩn 20mm–25mm), tiêu đề đơn vị *Trường Đại học FPT — Phân hiệu Quy Nhơn*, tên tài liệu, ngày lập bản nháp và khung **Tóm tắt nhanh** đầu trang.\n   - Phân cấp đề mục rõ (`I.`, `1.`, `1.1.`), dùng bảng biểu kẻ lưới mảnh cho số liệu/tiến độ, tránh ngắt bảng giữa chừng (`break-inside: avoid`).\n2. **Hiển thị tiếng Việt chuẩn UTF-8 (NFR-08):**\n   - Bắt buộc dùng font Unicode đầy đủ dấu tiếng Việt (`DejaVu Sans`, `Liberation Sans`, `Segoe UI`, `Arial`), kiểm tra không lỗi ô vuông hoặc mất dấu.\n   - Bảo toàn chính xác mọi con số, ngày tháng và đơn vị từ tài liệu đầu vào; đánh dấu `[CẦN XÁC MINH]` cho thông tin còn thiếu.\n3. **An toàn đầu ra & Không tự ban hành:**\n   - Lưu ra tệp mới trong thư mục `outputs/` (ví dụ `outputs/<ten-tai-lieu>_draft.pdf` hoặc `.html` sẵn in PDF nếu máy thiếu engine in PDF), tuyệt đối **không ghi đè tệp gốc**.\n   - Chân trang đánh số trang và kèm dòng nhắc: *Bản nháp AI (FPT WorkHub) — Cần rà soát số liệu, căn cứ và thẩm quyền ký duyệt trước khi ban hành chính thức.*\n",
-      "sha256": "3c10297cb543f5b7079c9b224603fdabea5272eda5743ccd42b0e66e47e114d6",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
-    },
-    {
-      "id": "fptu-soan-email-cong-vu",
-      "title": "Soạn & Trả Lời Email Công Vụ FPTU",
-      "version": "1.0.0",
-      "department": "Khối Hành chính / Văn phòng",
-      "owner": "Phòng IT FPTU Quy Nhơn",
-      "category": "Văn bản",
-      "summary": "Soạn email mới hoặc trả lời email công vụ đúng ngữ cảnh, tự nhận diện giọng văn (trang trọng / phối hợp nội bộ / phản hồi nhanh), súc tích và không lan man.",
-      "inputs_required": "Nội dung email gốc cần trả lời (đã che thông tin cá nhân nhạy cảm) hoặc gạch đầu dòng mục đích gửi, người nhận và hạn phản hồi.",
-      "expected_output": "Tiêu đề email rõ ràng + nội dung email hoàn chỉnh đúng ngôn ngữ (Việt/Anh), chia đoạn mạch lạc, không dùng emoji, kèm checklist kiểm tra trước khi gửi.",
-      "prefill_prompt": "Sử dụng mẫu /fptu-soan-email-cong-vu để soạn/trả lời email công vụ FPTU với bối cảnh sau: ",
-      "skill_markdown": "---\nname: fptu-soan-email-cong-vu\ndescription: Soạn email mới hoặc trả lời email công vụ đúng ngữ cảnh, tự nhận diện giọng văn (trang trọng / phối hợp nội bộ / phản hồi nhanh), súc tích và không lan man.\nsource: fptu-workhub-library\n---\n\n# Quy trình Soạn & Trả lời Email Công vụ FPTU Quy Nhơn\n\nTuân thủ phong cách giao tiếp chuyên nghiệp, ngắn gọn, rõ việc:\n1. **Nhận diện ngữ cảnh & Giọng văn:**\n   - Trả lời đúng ngôn ngữ của email gốc (tiếng Việt hoặc tiếng Anh) trừ khi người dùng yêu cầu chuyển ngữ.\n   - Chọn đúng mức độ trang trọng theo đối tượng nhận:\n     * **Trang trọng (Formal):** gửi Lãnh đạo, đối tác, phụ huynh/đơn vị ngoài (*Kính gửi…, Trân trọng*).\n     * **Phối hợp nội bộ (Semi-formal — mặc định):** trao đổi giữa các phòng ban FPTU (*Dear anh/chị…, Em cảm ơn anh/chị*).\n     * **Phản hồi nhanh (Concise):** xác nhận ngắn gọn tiến độ hoặc lịch hẹn.\n2. **Cấu trúc mạch lạc, đi thẳng trọng tâm:**\n   - **Tiêu đề (Subject):** ngắn gọn, nêu rõ chủ đề & hành động (ví dụ: `[FPTU QN] Xác nhận lịch chuẩn bị hội trường ngày 20/12`).\n   - **Mở đầu (1–2 câu):** chào hỏi và xác nhận đã nhận thông tin/mục đích email.\n   - **Nội dung chính:** gom 3–5 câu liên quan thành 1 đoạn ngắn; chỉ dùng gạch đầu dòng khi có từ 3 đầu mục/yêu cầu trở lên; nêu rõ *việc cần làm – người phụ trách dự kiến – mốc thời gian*.\n   - **Kết thư (1 câu) & Chữ ký:** lời cảm ơn ngắn, không dùng emoji, chừa khung chữ ký chuẩn của cán bộ.\n3. **Kiểm tra an toàn trước khi gửi thật:**\n   - Không tự bịa cam kết, số tiền hoặc thẩm quyền phê duyệt.\n   - Cuối bản nháp luôn nhắc cán bộ kiểm tra lại danh sách người nhận (`To`/`CC`), tệp đính kèm và bỏ mọi ký hiệu `[CẦN XÁC MINH]` trước khi bấm Gửi trên hộp thư.\n",
-      "sha256": "c91117486fc06df710923cc5384999631f5e5558fb633cd28d04a3f76537ceaa",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "category": "Kỹ thuật & Vận hành",
+      "summary": "Quy trình chuẩn để nhân sự IT mới kế thừa ngay trong ngày đầu: cấp phát máy Pilot, thêm/duyệt mẫu Markdown trong Kho, tinh chỉnh DLP và xử lý sự cố DR/Kill-Switch.",
+      "inputs_required": "Yêu cầu vận hành (cấp máy mới, duyệt PR đóng góp từ phòng ban, cập nhật rule D-05 hoặc thu hồi mẫu).",
+      "expected_output": "Các bước thực hiện chuẩn xác không phụ thuộc tác giả gốc, kèm checklist kiểm chứng sau thao tác.",
+      "prefill_prompt": "Sử dụng tài liệu /fptu-sop-van-hanh-va-ke-thua-kho-it để hướng dẫn tôi thực hiện quy trình vận hành Kho Tri thức IT cho tình huống: ",
+      "known_pitfalls": [
+        "Quên tăng phiên bản (version) hoặc không chạy build_catalog.py sau khi sửa file Markdown trong catalog/knowledge/.",
+        "Cấp nhầm quyền Write cho tài khoản cán bộ phòng ban trên Private Org Repo (đúng chuẩn: cán bộ chỉ có quyền Read).",
+        "Sửa tay catalog.json mà không ký lại chữ ký số Ed25519 / cập nhật SHA-256 khiến toàn bộ máy trạm chặn fail-closed."
+      ],
+      "verification_checklist": [
+        "Xác minh PR đóng góp đã vượt qua GitHub Action pr-safety-gate.yml (0 vi phạm DLP/PII).",
+        "Sau khi Merge, xác nhận Action publish-catalog.yml sinh catalog.json + catalog.json.sig + Bộ Kit Campus mới.",
+        "Kiểm tra trên 1 máy trạm Standard User bấm Đồng bộ Kho nhận đúng phiên bản mới không báo lỗi."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-sop-van-hanh-va-ke-thua-kho-it\ndescription: Quy trình chuẩn để nhân sự IT mới kế thừa ngay trong ngày đầu: cấp phát máy Pilot, thêm/duyệt mẫu Markdown trong Kho, tinh chỉnh DLP và xử lý sự cố DR/Kill-Switch.\nsource: fptu-workhub-library\n---\n\n# SOP Vận hành & Kế thừa Kho Tri thức FPT WorkHub (Phòng IT)\n\nTài liệu này đảm bảo **bất kỳ nhân sự IT mới nào** cũng có thể vận hành toàn bộ hệ thống FPT WorkHub & Kho Tri thức Campus ngay trong ngày đầu mà không phụ thuộc tác giả ban đầu.\n\n## 1. Quy trình cấp phát 1 máy Pilot Windows (15 phút)\n1. Đăng nhập tài khoản **Windows Standard User** của cán bộ, cài `FPT WorkHub_0.3.4_x64-setup.exe`.\n2. Mở PowerShell dưới phiên cán bộ, chạy 1 lần lệnh kích hoạt Sandbox (nhập UAC Admin 1 lần duy nhất):\n   `openworker machine sandbox setup`\n3. Hướng dẫn cán bộ nhập API key `OpenCode Go` cá nhân (khuyến nghị, mô hình mặc định `deepseek-v4.1-flash`) hoặc gắn tài khoản AI tự mua **đã bật `no-training`** trong cài đặt tài khoản, sau đó bấm **Kết nối GitHub FPTU** (mã 8 ký tự Device Flow) tại màn hình **Kho Tri thức**.\n\n## 2. Quy trình thêm/sửa hoặc duyệt PR đóng góp mẫu mới (5 phút)\n1. Toàn bộ tài sản nằm dạng văn bản thuần trong `catalog/knowledge/<nhóm>/<id>/` gồm `meta.json` + `SKILL.md` (tuyệt đối **không cần sửa code Python**).\n2. Khi cán bộ gửi đề xuất từ Tab **Của tôi**, hệ thống tự mở Pull Request vào Private Repo của GitHub Org (`fptu-qn-workhub/knowledge-hub`) và chạy kiểm tra tự động `pr-safety-gate.yml`.\n3. Kỹ sư IT kiểm tra 3 điểm: **(a)** Không chứa dữ liệu thật/PII/bí mật `D-05`; **(b)** Có đủ `known_pitfalls` & `verification_checklist`; **(c)** Nếu là `skill_bundle`, script chỉ chạy trong workspace và có test đạt.\n4. Bấm **Merge PR** → GitHub Action `publish-catalog.yml` tự động build `catalog.json`, ký số **Ed25519**, đồng bộ Google Drive DR và xuất lại **Bộ Kit An toàn AI Campus A4/HTML**.\n5. Nếu build cục bộ để kiểm thử: chạy `app/.venv/bin/python catalog/build_catalog.py` và `app/.venv/bin/python catalog/export_campus_kit.py`.\n\n## 3. Quy chế tham khảo kho prompt cộng đồng cho IT / Curator (Chống rò rỉ & Supply Chain)\n- **Tuyệt đối không mở kết nối MCP/kho prompt công cộng** (như `prompts.chat/api/mcp`) trực tiếp trong máy trạm cán bộ Pilot (giữ nguyên `allowlist` chỉ gồm `opencode.ai:443`).\n- Khi kỹ sư IT (Curator) tham khảo ý tưởng từ kho cộng đồng để biên soạn mẫu mới cho Campus:\n  1. **Chỉ dùng chế độ đọc công khai** (`search_prompts` / `get_prompt` với `fill_variables: false` / `search_skills`).\n  2. **Cấm tuyệt đối** đưa dữ liệu FPTU, quy chế nội bộ hay tên dự án thật vào từ khóa tìm kiếm hoặc công cụ `improve_prompt` / `save_*` của dịch vụ bên thứ ba.\n  3. **Xem mọi nội dung/script bên thứ ba là mã chưa tin cậy:** Bắt buộc viết lại toàn bộ theo **chuẩn 5 khối FPTU** (Vai trò · Lằn ranh ĐỎ · Các bước · Output Contract · Ví dụ Few-Shot), dùng cú pháp biến chuẩn `${ten_bien:mac_dinh}`, rà soát 100% mã nguồn script (nếu có) và chạy qua `pr-safety-gate.yml` trước khi đưa vào `catalog/knowledge/`.\n\n## 4. Quy trình xử lý sự cố khẩn cấp & Offboarding\n- **Thu hồi 1 mẫu lỗi tức thì:** Thêm ID mẫu vào `disabled_templates` trong `workhub-policy.json` (hoặc xóa/thu hồi trên nhánh `main` và Merge).\n- **Tạm ngắt AI khẩn cấp (`Kill-Switch`):** Đặt `\"kill_switch\": true` trong `workhub-policy.json`.\n- **Tinh chỉnh báo nhầm DLP (`D-05`):** Thêm quy tắc vào `custom_dlp_rules` trong `workhub-policy.json` (không cần rebuild `.exe`).\n- **Nhân sự nghỉ việc (Offboarding):** Xóa tài khoản GitHub của nhân sự khỏi GitHub Organization FPTU Quy Nhơn → lập tức cắt quyền đồng bộ Private Repo và đóng góp mới.\n\n## ⚠️ 3 lỗi hay gặp khi vận hành Kho\n- Quên tăng số `version` và ghi `change_log` khi cập nhật mẫu.\n- Cấp nhầm quyền `Write` cho cán bộ phòng ban trên Private Org Repo (chỉ cấp `Read` + bật fork private).\n- Sửa trực tiếp `catalog.json` trên Drive/GitHub không qua `build_catalog.py` làm hỏng chữ ký Ed25519 (`fail-closed`).\n\n## ✅ Checklist tự kiểm tra 30 giây sau khi cập nhật Kho\n- [ ] CI `pr-safety-gate.yml` và `publish-catalog.yml` đều báo xanh.\n- [ ] Thử bấm `↻ Đồng bộ Kho` trên 1 máy trạm thấy đúng phiên bản mới, 0 cảnh báo toàn vẹn.\n- [ ] Đã kiểm tra Bộ Kit An toàn AI Campus mới nhất khớp với `workhub-policy.json`.\n",
+      "sha256": "c80b9e5f0acdb45909fa7f778f30cea7a4bc7933ff5b0badee5dda279822bd03",
+      "change_log": "v1.1.0 — Bổ sung quy chế tham khảo kho prompt cộng đồng an toàn cho IT/Curator (chỉ đọc, cấm improve_prompt/dữ liệu nội bộ, chuẩn 5 khối)."
     },
     {
       "id": "fptu-huong-dan-an-toan-du-lieu",
-      "title": "Hướng dẫn An toàn Dữ liệu & 6 Nhóm Bí mật D-05 (SAFE-A)",
-      "version": "1.0.0",
-      "department": "Phòng IT — FPTU Quy Nhơn",
+      "asset_type": "guardrail",
+      "title": "Quy chuẩn An toàn Dữ liệu AI & Đèn Giao Thông 6 Nhóm D-05 (SAFE-A)",
+      "version": "1.1.0",
+      "department": "Toàn Campus Quy Nhơn",
       "owner": "Phòng IT FPTU Quy Nhơn",
-      "category": "Hướng dẫn & FAQ",
-      "summary": "Giải thích quy tắc phân loại dữ liệu được phép/cấm trong Pilot P0, cách xử lý cảnh báo DLP 2 lớp, PDF lẫn ảnh và giới hạn Windows Sandbox.",
-      "inputs_required": "Câu hỏi của cán bộ về việc một tài liệu cụ thể có được đưa vào FPT WorkHub hay không.",
-      "expected_output": "Hướng dẫn rõ ràng theo chính sách Pilot v3.3, nêu rõ giới hạn phạm vi kiểm tra (không thay thế quy định pháp lý chính thức).",
-      "prefill_prompt": "Sử dụng tài liệu /fptu-huong-dan-an-toan-du-lieu để giải đáp cho tôi quy tắc an toàn dữ liệu và cách làm sạch tệp trước khi dùng AI cho trường hợp: ",
-      "skill_markdown": "---\nname: fptu-huong-dan-an-toan-du-lieu\ndescription: Giải thích quy tắc phân loại dữ liệu được phép/cấm trong Pilot P0, cách xử lý cảnh báo DLP 2 lớp, PDF lẫn ảnh và giới hạn Windows Sandbox.\nsource: fptu-workhub-library\n---\n\n# Hướng dẫn An toàn Dữ liệu Pilot P0 (SAFE-A — v3.3)\n\nTài liệu hướng dẫn thực hành nội bộ (không phải văn bản pháp chế chính thức):\n1. **Dữ liệu CẤM tuyệt đối (6 nhóm D-05 BLOCK):**\n   - Nhóm 1 (D-05.1): Văn bản đóng dấu phân loại độ mật cấp tổ chức hoặc giới hạn lưu hành nghiêm ngặt.\n   - Nhóm 2 (D-05.2): Bài kiểm tra, bộ câu hỏi khảo thí và đáp án chấm thi chưa công bố.\n   - Nhóm 3 (D-05.3): Dữ liệu chi trả thu nhập cá nhân, quỹ thù lao và hồ sơ giá thầu mua sắm chưa công khai.\n   - Nhóm 4 (D-05.4): Hồ sơ xử lý vi phạm nhân sự, đơn phản ánh tố giác và thông tin y tế cá nhân.\n   - Nhóm 5 (D-05.5): Khóa API, khóa bí mật, chuỗi kết nối cơ sở dữ liệu, cấu hình tường lửa/mạng riêng ảo và tài liệu đánh giá lỗ hổng an ninh hệ thống.\n   - Dữ liệu định danh công dân 12 chữ số (CCCD/CMND) chưa ẩn danh.\n2. **Định dạng hỗ trợ & Phương án B:**\n   - Hỗ trợ `TXT`, `CSV`, `DOCX`, `XLSX`, `PDF` có lớp chữ.\n   - Chặn cứng ảnh rời (`.png`/`.jpg`) và PDF scan 100% (*Không đọc được ≠ sạch*).\n   - PDF/DOCX/XLSX có ảnh nhúng (như logo trường): hệ thống chỉ trích xuất và gửi phần chữ đã quét sạch, tuyệt đối không gửi ảnh gốc.\n3. **Windows Sandbox:** Tài liệu cá nhân nhạy cảm nên lưu trong thư mục người dùng `C:\\Users\\<tên-tài-khoản>\\` (nơi Windows Sandbox cô lập tuyệt đối), hạn chế để ngoài ổ chung `D:\\`.\n4. Nếu vẫn chưa chắc chắn dữ liệu có được phép hay không: **không gửi**, liên hệ trực tiếp Phòng IT FPTU Quy Nhơn.\n",
-      "sha256": "7f42b20ecc3449dd22e1c1f72bb03c533c8cdf95840dffa0654869d1ceb226aa",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "category": "An toàn & Ảo giác",
+      "summary": "Bộ quy chuẩn Đèn giao thông (Đỏ/Vàng/Xanh) phân loại dữ liệu được phép/cấm dùng với AI toàn Campus Quy Nhơn, áp dụng cho cả FPT WorkHub và công cụ AI bên ngoài.",
+      "inputs_required": "Câu hỏi của cán bộ về việc một tài liệu cụ thể có được đưa vào AI / FPT WorkHub hay không.",
+      "expected_output": "Phân loại Đỏ/Vàng/Xanh rõ ràng theo 6 nhóm D-05 và cách làm sạch tệp trước khi sử dụng (không thay thế văn bản pháp chế chính thức).",
+      "prefill_prompt": "Sử dụng tài liệu /fptu-huong-dan-an-toan-du-lieu để phân loại Đèn giao thông (Đỏ/Vàng/Xanh) và hướng dẫn làm sạch tệp trước khi dùng AI cho trường hợp: ",
+      "known_pitfalls": [
+        "Hiểu nhầm rằng 'bộ quét DLP không báo đỏ' đồng nghĩa 100% tài liệu được phép gửi (Nguyên tắc: Không phát hiện ≠ Được phép).",
+        "Gửi ảnh chụp màn hình chứa dữ liệu nhạy cảm ra công cụ AI bên ngoài vì nghĩ AI không đọc được.",
+        "Lưu tài liệu cá nhân nhạy cảm ở ổ chung D:\\ thay vì C:\\Users\\<tài-khoản>\\ nơi Windows Sandbox cô lập."
+      ],
+      "verification_checklist": [
+        "Đối chiếu tài liệu với 6 nhóm Đèn Đỏ D-05 trước khi mở hoặc dán vào bất kỳ công cụ AI nào.",
+        "Với tệp Đèn Vàng, luôn ẩn danh mã/họ tên/CCCD/SĐT và xem kỹ màn hình Preview trước khi bấm Gửi.",
+        "Khi còn phân vân giữa Đỏ và Vàng: mặc định KHÔNG gửi và hỏi trực tiếp Phòng IT Quy Nhơn."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-huong-dan-an-toan-du-lieu\ndescription: Bộ quy chuẩn Đèn giao thông (Đỏ/Vàng/Xanh) phân loại dữ liệu được phép/cấm dùng với AI toàn Campus Quy Nhơn, áp dụng cho cả FPT WorkHub và công cụ AI bên ngoài.\nsource: fptu-workhub-library\n---\n\n# Bộ Quy chuẩn An toàn Dữ liệu AI Campus Quy Nhơn (SAFE-A — v3.4)\n\nTài liệu hướng dẫn thực hành chuẩn của Phòng IT — Trường Đại học FPT Quy Nhơn (áp dụng thống nhất cho người dùng FPT WorkHub và toàn thể cán bộ Campus; không thay thế văn bản pháp chế chính thức):\n\n## 🔴 ĐÈN ĐỎ — CẤM TUYỆT ĐỐI GỬI LÊN BẤT KỲ AI NÀO (6 nhóm D-05 BLOCK + PII)\n1. **D-05.1 — Dấu phân loại độ mật văn bản:** Văn bản đóng dấu phân loại độ mật cấp tổ chức hoặc giới hạn lưu hành nghiêm ngặt.\n2. **D-05.2 — Khảo thí & Đánh giá thi cử:** Bài kiểm tra, bộ câu hỏi khảo thí, đáp án và biểu điểm chấm thi chưa công bố.\n3. **D-05.3 — Thu nhập & Mua sắm đấu thầu:** Dữ liệu chi trả thu nhập cá nhân, quỹ thù lao, thưởng đánh giá cá nhân và hồ sơ giá thầu mua sắm chưa công khai.\n4. **D-05.4 — Nhân sự & Y tế cá nhân:** Hồ sơ xử lý vi phạm nhân sự, đơn phản ánh tố giác, xếp loại nhân sự nhạy cảm và thông tin y tế cá nhân.\n5. **D-05.5 — Hạ tầng IT & An ninh mạng:** Khóa API, khóa bí mật, chuỗi kết nối cơ sở dữ liệu, tệp cấu hình biến môi trường chứa mật khẩu, cấu hình tường lửa/mạng riêng ảo và tài liệu đánh giá lỗ hổng an ninh hệ thống.\n6. **Dữ liệu định danh cá nhân chưa ẩn danh:** Số định danh công dân 12 chữ số (CCCD/CMND), danh sách đầy đủ thông tin cá nhân sinh viên/cán bộ/phụ huynh.\n\n## 🟡 ĐÈN VÀNG — CHỈ DÙNG SAU KHI LÀM SẠCH & XÁC NHẬN PHẠM VI\n- Văn bản lưu hành trong phạm vi đơn vị, biên bản làm việc điều hành, kế hoạch chỉ tiêu nội bộ, danh sách theo dõi học vụ/học phí (bắt buộc xóa/ẩn danh thông tin cá nhân trước khi đưa vào AI).\n- Phụ lục hợp đồng, dự thảo giá trao đổi nội bộ, nhật ký hệ thống IT có địa chỉ mạng nội bộ: phải dùng nút **Che & Gửi** và kiểm tra kỹ bản xem trước.\n- Tệp PDF/DOCX/XLSX có chèn ảnh/logo (Phương án B): hệ thống chỉ trích xuất và gửi phần chữ đã quét sạch, tuyệt đối không gửi ảnh gốc.\n\n## 🟢 ĐÈN XANH — ĐƯỢC PHÉP SỬ DỤNG TRONG PHẠM VI CÔNG VIỆC\n- Văn bản, thông báo, kế hoạch, biểu mẫu hành chính công khai hoặc bản nháp không chứa dữ liệu Đỏ/Vàng.\n- Số liệu tổng hợp đã ẩn danh hoàn toàn (không thể suy ngược ra cá nhân cụ thể).\n- Dữ liệu mẫu giả lập phục vụ kiểm thử hoặc xây dựng script/quy trình chia sẻ lên Kho Tri thức.\n\n## Quy tắc Định dạng & Windows Sandbox\n- **Không đọc được ≠ sạch:** Ảnh rời (`.png`/`.jpg`), tệp đặt mật khẩu và PDF scan 100% bị chặn cứng cục bộ.\n- **Cô lập ổ đĩa:** Lưu tài liệu cá nhân nhạy cảm trong `C:\\Users\\<tên-tài-khoản>\\` (nơi Windows Sandbox chặn tuyệt đối), hạn chế để ở ổ chung `D:\\`.\n- **Nguyên tắc vàng:** Nếu chưa chắc chắn thuộc Đỏ hay Vàng → **KHÔNG GỬI**, liên hệ trực tiếp Phòng IT FPTU Quy Nhơn.\n\n## ⚠️ 3 lỗi hay gặp về an toàn dữ liệu\n- Chủ quan nghĩ \"máy không báo đỏ là gửi được hết\".\n- Chụp ảnh màn hình dữ liệu Đèn Đỏ gửi sang công cụ AI bên ngoài.\n- Dán nguyên danh sách sinh viên hoặc số định danh công dân vào ví dụ minh họa khi chia sẻ mẫu lên Kho chung.\n\n## ✅ Checklist tự kiểm tra 30 giây trước khi gửi dữ liệu\n- [ ] Tài liệu không thuộc 6 nhóm Đèn Đỏ `D-05` và đã xóa/che sạch số định danh, SĐT, email cá nhân không cần thiết.\n- [ ] Đã đọc kỹ bản xem trước (Preview) và xác nhận tài khoản AI đang dùng (`OpenCode Go` hoặc tài khoản tự mua) đã bật tùy chọn `no-training` trong cài đặt tài khoản.\n- [ ] Không đính kèm ảnh rời/PDF scan hoặc tệp chứa dữ liệu cá nhân vào mẫu đóng góp Kho chung.\n",
+      "sha256": "a57652f02a17520890bfbae6de4ca655c7bafc81ef7e22ec30cd21165072f3e8",
+      "change_log": "v1.1.0 — Chuẩn hóa thành Quy chuẩn Đèn giao thông D-05 toàn Campus (đồng bộ 1-1 với Bộ Kit A4 v3.4)."
+    },
+    {
+      "id": "fptu-so-tay-loi-ao-giac",
+      "asset_type": "guardrail",
+      "title": "Sổ tay Lỗi Ảo giác AI Hay Gặp & Cách Kiểm chứng 30 Giây (SAFE-B)",
+      "version": "1.0.0",
+      "department": "Toàn Campus Quy Nhơn",
+      "owner": "Phòng IT FPTU Quy Nhơn",
+      "category": "An toàn & Ảo giác",
+      "summary": "Tổng hợp 5 nhóm lỗi ảo giác thực tế AI hay mắc tại môi trường đại học & IT FPTU Quy Nhơn kèm dấu hiệu nhận biết và kỹ thuật phát hiện trong 30 giây.",
+      "inputs_required": "Bản nháp AI vừa tạo hoặc loại công việc bạn sắp rà soát trước khi trình ký/ban hành.",
+      "expected_output": "Checklist đối soát nhanh theo đúng loại tác vụ để loại bỏ ảo giác trước khi sử dụng sản phẩm AI.",
+      "prefill_prompt": "Sử dụng tài liệu /fptu-so-tay-loi-ao-giac để rà soát phát hiện nguy cơ ảo giác trong bản nháp sau: ",
+      "known_pitfalls": [
+        "Tin tưởng vào văn phong trôi chảy, tự tin của AI mà bỏ qua bước đối chiếu số hiệu văn bản và con số gốc.",
+        "Yêu cầu cùng 1 phiên AI tự chấm điểm 'bài này đúng 100% chưa?' thay vì đối chiếu trực tiếp với nguồn.",
+        "Bỏ qua cảnh báo trang ảnh trên PDF trộn (Phương án B) dẫn đến tưởng AI đã đọc cả số liệu trong biểu đồ ảnh."
+      ],
+      "verification_checklist": [
+        "Kiểm tra 4 điểm nóng: (1) Số hiệu quy định/căn cứ, (2) Phép cộng tổng & %, (3) Thứ/Ngày/Giờ deadline, (4) Tên người/đơn vị/thẩm quyền.",
+        "Không giữ lại bất kỳ mục [CẦN XÁC MINH] hoặc thông tin không xuất phát từ tài liệu nguồn.",
+        "Nếu phát hiện lỗi ảo giác mới lặp lại nhiều lần, bấm 'Góp ý / Báo lỗi' trên mẫu để Phòng IT cập nhật Sổ tay."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-so-tay-loi-ao-giac\ndescription: Tổng hợp 5 nhóm lỗi ảo giác thực tế AI hay mắc tại môi trường đại học & IT FPTU Quy Nhơn kèm dấu hiệu nhận biết và kỹ thuật phát hiện trong 30 giây.\nsource: fptu-workhub-library\n---\n\n# Sổ tay Lỗi Ảo giác AI Hay Gặp tại FPTU Quy Nhơn (SAFE-B — v3.4)\n\nAI tạo văn bản rất mượt và tự tin **ngay cả khi đang bịa sai hoàn toàn**. Dưới đây là **5 nhóm lỗi ảo giác phổ biến nhất** cần rà soát trong 30 giây trước khi dùng bất kỳ đầu ra AI nào:\n\n## 1. Ảo giác Văn bản Hành chính & Quy chế\n- **Biểu hiện:** Tự bịa số hiệu Quyết định (VD: *\"Căn cứ Quyết định số 123/QĐ-ĐHFPT ngày...\"*), tự suy diễn quy chế học vụ/tài chính hoặc trộn lẫn quy định giữa cơ sở Hà Nội/TP.HCM với Quy Nhơn.\n- **Cách chặn trong 30s:** Mọi số hiệu văn bản và điều khoản quy chế đều phải đối chiếu trực tiếp với văn bản gốc đang lưu hành; yêu cầu AI đánh dấu `[CẦN XÁC MINH]` ở mọi chỗ thiếu nguồn.\n\n## 2. Ảo giác Số học & Bảng tính nhiều dòng\n- **Biểu hiện:** Cộng sai tổng kinh phí dự toán, tính sai tỷ lệ `%` hoàn thành hoặc tự điền con số ước lượng vào ô trống.\n- **Cách chặn trong 30s:** Không bao giờ tin phép tính nhẩm của LLM với bảng > 5 dòng — luôn yêu cầu WorkHub chạy script **Python** tính tổng hoặc mở lại bằng Excel kiểm tra hàm `SUM`.\n\n## 3. Ảo giác Ngày tháng & Thứ trong tuần\n- **Biểu hiện:** Ghi *\"Thứ Tư, ngày 20/12/2026\"* trong khi lịch thực tế là Chủ Nhật; nhầm hạn nộp hồ sơ giữa các học kỳ.\n- **Cách chặn trong 30s:** Luôn mở lịch đối chiếu từng cặp **Thứ + Ngày/Tháng/Năm + Giờ** trên mọi thông báo và email gửi sinh viên/lãnh đạo.\n\n## 4. Ảo giác \"Bỏ sót dữ liệu trong ảnh nhúng PDF\"\n- **Biểu hiện:** Tệp PDF có bảng biểu hoặc biểu đồ dạng ảnh chụp; theo Phương án B WorkHub chỉ gửi phần chữ sạch nên AI có thể kết luận *\"tài liệu không nêu số liệu X\"* hoặc tự đoán.\n- **Cách chặn trong 30s:** Khi thấy cảnh báo vàng *\"Tệp có N trang chứa ảnh chưa qua OCR\"*, cán bộ tự đọc nhanh các trang ảnh đó và gõ bổ sung số liệu cần thiết vào ô chat.\n\n## 5. Ảo giác Kỹ thuật & Lệnh Hạ tầng IT\n- **Biểu hiện:** Bịa tên cờ lệnh PowerShell/Linux không tồn tại, suy đoán nguyên nhân sự cố không có trong log, hoặc đề xuất lệnh sửa/xóa dịch vụ gây gián đoạn.\n- **Cách chặn trong 30s:** Chỉ chạy lệnh đọc-chỉ khi chẩn đoán; mọi script phải có unit test chạy đạt trên dữ liệu mẫu trong Windows Sandbox trước khi áp dụng thật.\n\n---\n**Vòng lặp cập nhật chung toàn Campus:** Khi gặp một kiểu lỗi AI mới lặp lại trong công việc, hãy bấm nút **Góp ý / Báo lỗi** ngay trên thẻ mẫu trong Kho Tri thức để Phòng IT cập nhật vào Sổ tay cho toàn trường cùng tránh!\n",
+      "sha256": "abc00ea99ac0d71a16babb7e10836a481d7e52013cfebb39d401a039fc97ded5",
+      "change_log": "v1.0.0 — Phát hành Sổ tay Lỗi ảo giác chuẩn Mức 4 (P2/S1/S2) phục vụ toàn Campus Quy Nhơn (v3.4)."
     },
     {
       "id": "fptu-faq-va-dau-moi-it",
+      "asset_type": "faq",
       "title": "FAQ Sử dụng FPT WorkHub & Đầu mối Hỗ trợ IT Quy Nhơn",
-      "version": "1.0.0",
-      "department": "Phòng IT — FPTU Quy Nhơn",
+      "version": "1.1.0",
+      "department": "Toàn Campus Quy Nhơn",
       "owner": "Phòng IT FPTU Quy Nhơn",
       "category": "Hướng dẫn & FAQ",
-      "summary": "Giải đáp câu hỏi thường gặp về OpenCode Go, DLP cục bộ, Kho Mẫu, lịch chạy tự động và thông tin đầu mối hỗ trợ IT hiện hành.",
+      "summary": "Giải đáp câu hỏi thường gặp về OpenCode Go, DLP cục bộ, Kho Tri thức 3 Tab, kết nối GitHub FPTU, lịch tự động và đầu mối hỗ trợ IT hiện hành.",
       "inputs_required": "Câu hỏi thao tác hoặc vướng mắc khi dùng FPT WorkHub.",
       "expected_output": "Câu trả lời trích từ hướng dẫn đã duyệt; nếu thiếu căn cứ thì dừng kết luận và chỉ đúng đầu mối Phòng IT hiện hành (không giả lập tạo ticket).",
       "prefill_prompt": "Sử dụng tài liệu /fptu-faq-va-dau-moi-it để tra cứu hướng dẫn hoặc đầu mối hỗ trợ IT cho câu hỏi sau: ",
-      "skill_markdown": "---\nname: fptu-faq-va-dau-moi-it\ndescription: Giải đáp câu hỏi thường gặp về OpenCode Go, DLP cục bộ, Kho Mẫu, lịch chạy tự động và thông tin đầu mối hỗ trợ IT hiện hành.\nsource: fptu-workhub-library\n---\n\n# FAQ Sử dụng FPT WorkHub & Đầu mối Hỗ trợ IT (Pilot P0 — v3.3)\n\nQuy tắc trả lời Q&A bắt buộc:\n- Chỉ trả lời từ thông tin đã nêu dưới đây hoặc tài liệu được người dùng cung cấp.\n- Nếu câu hỏi nằm ngoài tài liệu này (ví dụ quy chế học vụ mới hoặc yêu cầu cấp quyền đặc biệt): **nói rõ chưa đủ căn cứ** và hướng dẫn cán bộ liên hệ trực tiếp **Phòng IT — Trường Đại học FPT Quy Nhơn** qua kênh hỗ trợ nội bộ hiện hành (email/Zalo nội bộ Phòng IT). Không tự bịa mã ticket.\n\n### Các câu hỏi thường gặp\n1. **Tại sao chỉ chọn được nhà cung cấp OpenCode Go?**\n   Chính sách Pilot P0 (`ManagedDesktopPolicy`) khóa cứng `opencode-go` để kiểm soát nơi nhận dữ liệu; mỗi máy dùng 1 API key riêng đã bật `no-training`.\n2. **Vì sao tệp PDF/ảnh của tôi bị chặn?**\n   Nguyên tắc *Không đọc được ≠ sạch*: ảnh rời, tệp đặt mật khẩu hoặc PDF scan không có lớp chữ sẽ bị chặn cục bộ. Hãy chuyển sang bản PDF có lớp chữ hoặc bản text tối thiểu.\n3. **Vì sao lịch tự động mới tạo chưa bật được ngay?**\n   Mọi lịch mới đều ở trạng thái tắt (`disabled`) cho tới khi chạy thử (**Dry-run**) đạt kiểm tra chính sách & DLP. Khi sửa lệnh hoặc lịch trình, cần chạy thử và xác nhận lại.\n4. **Muốn đề xuất thêm mẫu mới vào Kho Mẫu FPTU?**\n   Gửi đề xuất mẫu (đã xóa mọi dữ liệu thật/PII) cho Phòng IT để kiểm thử kỹ thuật và cập nhật qua kho mẫu nội bộ.\n",
-      "sha256": "5c5b6ae261b7b35e4075ccf5379b1746505ebabb699a1f77b93147bfa56e829c",
-      "change_log": "v1.0.0 — Phiên bản khởi đầu Pilot P0 FPTU Quy Nhơn."
+      "known_pitfalls": [
+        "AI tự suy diễn câu trả lời cho câu hỏi về quy chế học vụ/nhân sự không nằm trong FAQ.",
+        "Tự tạo mã ticket giả định thay vì hướng dẫn liên hệ đúng kênh nội bộ Phòng IT hiện hành.",
+        "Nhầm lẫn giữa mẫu lưu cục bộ (Tab Của tôi) với mẫu đã duyệt toàn trường (Tab Kho chung Campus)."
+      ],
+      "verification_checklist": [
+        "Xác minh câu trả lời bám đúng nội dung FAQ hiện hành, không tự suy đoán quy chế ngoài phạm vi.",
+        "Kiểm tra đã dẫn đúng đầu mối Phòng IT Quy Nhơn khi vấn đề vượt phạm vi tài liệu.",
+        "Xác nhận không có mã ticket hoặc cam kết SLA giả lập."
+      ],
+      "bundled_files": [],
+      "skill_markdown": "---\nname: fptu-faq-va-dau-moi-it\ndescription: Giải đáp câu hỏi thường gặp về OpenCode Go, DLP cục bộ, Kho Tri thức 3 Tab, kết nối GitHub FPTU, lịch tự động và đầu mối hỗ trợ IT hiện hành.\nsource: fptu-workhub-library\n---\n\n# FAQ Sử dụng FPT WorkHub & Đầu mối Hỗ trợ IT (v3.4)\n\nQuy tắc trả lời Q&A bắt buộc:\n- Chỉ trả lời từ thông tin đã nêu dưới đây hoặc tài liệu được người dùng cung cấp.\n- Nếu câu hỏi nằm ngoài tài liệu này (ví dụ quy chế học vụ mới hoặc yêu cầu cấp quyền đặc biệt): **nói rõ chưa đủ căn cứ** và hướng dẫn cán bộ liên hệ trực tiếp **Phòng IT — Trường Đại học FPT Quy Nhơn** qua kênh hỗ trợ nội bộ hiện hành (email/Zalo nội bộ Phòng IT). Không tự bịa mã ticket.\n\n### Các câu hỏi thường gặp\n1. **Có thể dùng tài khoản AI tự mua ngoài OpenCode Go không?**\n   **Có.** FPT WorkHub khuyến nghị dùng `opencode-go` (mô hình mặc định `opencode-go:deepseek-v4.1-flash` tối ưu chi phí và quota), đồng thời cho phép cán bộ gắn các tài khoản AI tự mua khác, **với điều kiện bắt buộc** nhà cung cấp dịch vụ cho phép bật tùy chọn `no-training` (không dùng dữ liệu để huấn luyện mô hình) trong cài đặt tài khoản và bạn đã bật tùy chọn này. Phòng IT vẫn giữ quyền giới hạn danh sách nhà cung cấp qua `allowed_providers` trong `workhub-policy.json` khi cần.\n2. **Vì sao tệp PDF/ảnh của tôi bị chặn?**\n   Nguyên tắc *Không đọc được ≠ sạch*: ảnh rời, tệp đặt mật khẩu hoặc PDF scan không có lớp chữ sẽ bị chặn cục bộ. Hãy chuyển sang bản PDF có lớp chữ hoặc bản text tối thiểu.\n3. **Vì sao lịch tự động mới tạo chưa bật được ngay?**\n   Mọi lịch mới đều ở trạng thái tắt (`disabled`) cho tới khi chạy thử (**Dry-run**) đạt kiểm tra chính sách & DLP. Khi sửa lệnh hoặc lịch trình, cần chạy thử và xác nhận lại.\n4. **Quy trình tôi tự tạo ở Tab \"Của tôi\" có ai khác xem được không?**\n   **Không.** Mọi kỹ năng ở Tab **Của tôi** chỉ lưu cục bộ trên máy của bạn (`~/.coworker/skills`), hoàn toàn riêng tư cho tới khi bạn chủ động bấm **Xuất .zip sạch** hoặc **Chia sẻ lên Kho Campus**.\n5. **Làm sao chia sẻ quy trình hay của tôi lên Kho chung Campus mà không cần biết GitHub?**\n   Tại màn hình **Kho Tri thức**, bấm **Kết nối GitHub FPTU** (nhập mã 8 ký tự trên trình duyệt 1 lần duy nhất). Sau đó ở Tab **Của tôi**, bấm **Chia sẻ lên Kho Campus** — WorkHub sẽ tự quét an toàn DLP, đóng gói gửi Phòng IT duyệt và bạn theo dõi tiến độ duyệt trực tiếp tại Tab **Đóng góp của tôi**.\n6. **Chưa có tài khoản GitHub FPTU thì có dùng được Kho Tri thức không?**\n   **Có.** Bạn vẫn dùng ngay toàn bộ bộ mẫu chuẩn đóng gói sẵn trong phần mềm và có thể xuất/nhập tệp `.zip` sạch với đồng nghiệp; khi cần đồng bộ bản mới từ Kho Private hoặc gửi đề xuất trực tiếp thì mới cần kết nối GitHub FPTU.\n\n## ⚠️ 3 lỗi hay gặp khi tra cứu FAQ\n- Hỏi về quy chế đào tạo/tài chính mới không có trong FAQ và tin vào câu trả lời AI tự suy đoán.\n- Quên bấm `↻ Đồng bộ Kho` sau khi Phòng IT thông báo có phiên bản mẫu mới.\n- Dán dữ liệu thật (CCCD, bảng điểm) vào khung góp ý mẫu.\n\n## ✅ Checklist tự kiểm tra 30 giây\n- [ ] Nếu FAQ không có căn cứ rõ ràng → liên hệ trực tiếp Phòng IT Quy Nhơn.\n- [ ] Kiểm tra trạng thái chữ ký/đồng bộ trên thanh tiêu đề Kho Tri thức.\n",
+      "sha256": "54f7efd9c6e67823d12fe1a6b42a08dbbce1660514baf114ed77274126a3a3f6",
+      "change_log": "v1.1.0 — Bổ sung hướng dẫn Kho Tri thức 3 Tab, xuất .zip sạch và đăng nhập GitHub FPTU Device Flow (v3.4)."
     }
   ]
 }
