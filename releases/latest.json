@@ -1,0 +1,11 @@
+{
+  "version": "0.3.4",
+  "notes": "FPT WorkHub v0.3.4: chế độ direct mặc định nhanh, DLP v2 + bảo mật vòng 2, auto-poll GitHub Device Flow và cài đè sạch NSIS Hook.",
+  "pub_date": "2026-12-12T13:30:01Z",
+  "platforms": {
+    "windows-x86_64": {
+      "signature": "dW50cnVzdGVkIGNvbW1lbnQ6IHNpZ25hdHVyZSBmcm9tIHRhdXJpIHNlY3JldCBrZXkKUlVUU2NCdU9FNXdLQjZuK1VJWk1QcnorWklaMGU0V2w1SlY5WU5ZYkplSWxJNG5mTEtLeURnejBMSWVZaWFBZWdocGZWWE5FcnhQS1FqeFFRL2h5c00rUmRCYzRjcmJVcEFJPQp0cnVzdGVkIGNvbW1lbnQ6IHRpbWVzdGFtcDoxNzk3MDQ5ODg5CWZpbGU6RlBUIFdvcmtIdWJfMC4zLjRfeDY0LXNldHVwLmV4ZQo5MmRETGkxQ3NqNXpuY2M4Z05DTmpyMXJKdUQvYk9ldU56L05SYmlJcVVKZXFGTWt5VlBlNWtWUkhBMmJzTDdOcVVTb2llUVpQdnAvTDdQNHBuRlJDUT09Cg==",
+      "url": "https://github.com/trieudoviet/fpt-workhub-catalog/releases/download/v0.3.4/FPT.WorkHub_0.3.4_x64-setup.exe"
+    }
+  }
+}
